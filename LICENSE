@@ -1,0 +1,50 @@
+Multi-Component Academic License Notice (DYNC1H1 Integrative Atlas, v9.4.21)
+
+Copyright (c) 2026 Sebahattin Cirak, MD (ORCID: 0009-0001-1011-2618)
+Division of Neuropediatrics, Metabolics and Social Pediatrics,
+Department of Pediatrics and Adolescent Medicine, Ulm University Medical Center,
+Ulm University, Frauensteige 10, 89075 Ulm, Germany;
+German Center for Child and Adolescent Health (DZKJ), Partner Site Ulm, Germany.
+Contact: sebahattin.cirak@uni-ulm.de
+
+1. Author-Written Analysis Code and Web Application Source (CC-BY-NC-4.0)
+   All author-written Python scripts (analysis/), web application code
+   (index.html, clinical-guide.html, science-guide.html, webapp/*.js,
+   webapp/*.css), and software workflows in this repository are licensed under
+   the Creative Commons Attribution-NonCommercial 4.0 International License
+   (CC-BY-NC-4.0).
+   Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+   Under CC-BY-NC-4.0, you may share and adapt the code for non-commercial
+   academic, research, and educational purposes with appropriate attribution.
+   Commercial use requires separate written permission from the author.
+
+2. Pure Author-Derived Summary Tables, Tracks & Documentation (CC-BY-4.0)
+   Pure author-derived summary files, codon-level structural/constraint tracks,
+   and documentation (excluding bulk third-party per-variant score tables and
+   track annotations; specifically:
+   GRCh38/DYNC1H1_78Exons_Symmetry_and_55nt_NMD_GRCh38.bed/.bb,
+   GRCh38/DYNC1H1_Native_3D_Structural_Score_GRCh38.bw,
+   GRCh38/DYNC1H1_GNM_Allosteric_Hinge_Strain_GRCh38.bw,
+   GRCh38/DYNC1H1_LOCO_CpG_Missense_Depletion_GRCh38.bw,
+   GRCh38/trackDb.txt, GRCh38/DYNC1H1_TrackHub_Doc.html, hub.txt, genomes.txt,
+   description.html, webapp/data/summary_v9.json, and README.md) are licensed
+   under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
+   Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+3. Files Containing Third-Party Scores, Structures, and Upstream Databases
+   Variant-level track and explorer files that integrate third-party per-variant
+   predictions, population allele counts, clinical classifications, or paired
+   AlphaGenome 2 outputs (specifically:
+   GRCh38/DYNC1H1_Missense_Integrative_4386_GRCh38.bed/.bb,
+   GRCh38/DYNC1H1_Harmonized_Locus_11833_GRCh38.bed/.bb,
+   webapp/data/variants_4386.json, and derived PDB coordinates) remain subject
+   to their respective upstream source licenses and non-commercial research
+   terms (AlphaMissense, REVEL, BayesDel, ESM1b, MPC, SpliceAI, AlphaGenome
+   https://alphagenome.google/terms, GENCODE, gnomAD v4.1, ClinVar, LOVD v3,
+   PredictMD, and RCSB PDB entries).
+
+4. Research Use Only Disclaimer
+   This repository and its hosted web interface and UCSC Track Hub are provided
+   for research and educational use only. They do not constitute a certified
+   diagnostic device or medical advice.

@@ -1,0 +1,6 @@
+hub DYNC1H1_Integrative_Atlas_2026
+shortLabel DYNC1H1 Atlas
+longLabel DYNC1H1 Integrative Structure, Regional Constraint, Calibration & Splicing Atlas (GRCh38, v9.4.21)
+genomesFile genomes.txt
+email sebahattin.cirak@uni-ulm.de
+descriptionUrl description.html

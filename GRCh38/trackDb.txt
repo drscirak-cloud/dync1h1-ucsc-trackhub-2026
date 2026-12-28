@@ -1,0 +1,67 @@
+track DYNC1H1_78Exons_Symmetry_NMD
+bigDataUrl DYNC1H1_78Exons_Symmetry_and_55nt_NMD_GRCh38.bb
+shortLabel DYNC1H1 78 Exons
+longLabel DYNC1H1 78 Exons (NM_001376.5): 34 Internal 3n, 43 Phase-Shift, Exon 78 NMD
+type bigBed 9
+itemRgb on
+visibility pack
+priority 1
+html DYNC1H1_TrackHub_Doc
+
+track DYNC1H1_Missense_Integrative_4386
+bigDataUrl DYNC1H1_Missense_Integrative_4386_GRCh38.bb
+shortLabel DYNC1H1 Missense
+longLabel DYNC1H1 4,386 Missense Alleles: Integrative Ensemble, Baseline, AM & REVEL
+type bigBed 9
+itemRgb on
+visibility pack
+priority 2
+html DYNC1H1_TrackHub_Doc
+
+track DYNC1H1_Harmonized_Locus_11833
+bigDataUrl DYNC1H1_Harmonized_Locus_11833_GRCh38.bb
+shortLabel DYNC1H1 All 11833
+longLabel DYNC1H1 11,833 Harmonized GRCh38 Locus Alleles (ClinVar, gnomAD v4.1, LOVD)
+type bigBed 9
+itemRgb on
+visibility dense
+priority 3
+html DYNC1H1_TrackHub_Doc
+
+track DYNC1H1_Native_3D_Structural_Score
+bigDataUrl DYNC1H1_Native_3D_Structural_Score_GRCh38.bw
+shortLabel Native 3D Score
+longLabel DYNC1H1 Native 3D Homodimer Structural Score (4,646 Codons, Mean of 19 AAs)
+type bigWig 0.0 0.500
+color 0,114,181
+visibility full
+autoScale off
+viewLimits 0.0:0.500
+maxHeightPixels 100:48:16
+priority 4
+html DYNC1H1_TrackHub_Doc
+
+track DYNC1H1_GNM_Allosteric_Strain
+bigDataUrl DYNC1H1_GNM_Allosteric_Hinge_Strain_GRCh38.bw
+shortLabel GNM Hinge Strain
+longLabel DYNC1H1 9,292-AA Homodimer Kirchhoff GNM Slow-Mode Allosteric Hinge Strain
+type bigWig 0.0 1.0
+color 188,60,41
+visibility full
+autoScale on
+maxHeightPixels 100:48:16
+priority 5
+html DYNC1H1_TrackHub_Doc
+
+track DYNC1H1_LOCO_Missense_Depletion
+bigDataUrl DYNC1H1_LOCO_CpG_Missense_Depletion_GRCh38.bw
+shortLabel 31-Codon LOCO
+longLabel DYNC1H1 Leave-One-Codon-Out 31-Codon CpG Regional Missense Depletion (1-O/E)
+type bigWig 0.0 1.0
+color 32,133,78
+visibility full
+autoScale off
+viewLimits 0.0:1.0
+maxHeightPixels 100:48:16
+priority 6
+html DYNC1H1_TrackHub_Doc

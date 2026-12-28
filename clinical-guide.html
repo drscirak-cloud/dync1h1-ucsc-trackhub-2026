@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Clinician &amp; Geneticist Guide + Glossary | DYNC1H1 Variant Atlas (GRCh38)</title>
+  <meta name="description" content="Plain-language clinical guide, 3-step ACMG/AMP calibration and integrative variant walkthrough, three real clinical cases, and searchable A-Z glossary for DYNC1H1 (Research Use Only).">
+  <meta name="author" content="Sebahattin Cirak, MD">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300468B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='%23fff'%3ED1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="webapp/styles.css">
+  <script src="webapp/guides.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="badge-pill">Clinician &amp; Geneticist Guide &middot; Plain-Language Glossary &middot; v9.4.21</span>
+        <h1>How to Use the <em>DYNC1H1</em> Research Atlas Alongside Clinical Variant Curation</h1>
+        <p class="subtitle">
+          A practical guide to reading gene-level ACMG/AMP calibrator divergence, avoiding population-absent BP4 over-downgrading, interpreting two-state homodimer structural scores, and navigating cortical malformation, LoF, and splicing ceilings.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="index.html">Back to Interactive Atlas</a>
+        <a class="btn btn-secondary" href="science-guide.html">Scientific Theory &amp; Methods</a>
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Cycle color theme">Theme: Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container guide-main">
+    <div class="disclaimer-banner" role="note" aria-label="Research resource disclaimer">
+      <strong>Research Resource Only (Not a Diagnostic Device):</strong>
+      This atlas and companion guide support academic research, variant prioritization, and calibration auditing. They are not a certified medical device (IVD/CE/FDA) and must never be used alone to diagnose <em>DYNC1H1</em>-related disorders, downgrade a variant without segregation and clinical review, or replace formal ACMG/AMP curation, brain MRI assessment, and genetic counseling.
+    </div>
+
+    <nav class="guide-toc" aria-label="Page sections">
+      <a href="#what-was-done">1. What This Study Did</a>
+      <a href="#three-steps">2. How to Use the Atlas (3 Steps)</a>
+      <a href="#case-examples">3. Three Clinical Examples</a>
+      <a href="#what-is-useful">4. Useful Applications vs. Boundaries</a>
+      <a href="#glossary">5. Searchable Glossary (A–Z)</a>
+      <a href="#collaboration">6. Collaborate on VUS</a>
+    </nav>
+
+    <section id="what-was-done" class="guide-section">
+      <h2>1. What This Study Did (Plain-Language Overview)</h2>
+      <p>
+        Heterozygous variants in <em>DYNC1H1</em> (MANE Select <code>NM_001376.5</code> / <code>ENST00000360184.10</code>, UniProt <code>Q14204</code>, 4,646 amino acids) disrupt cytoplasmic dynein-1 and cause a clinical spectrum ranging from lower-extremity-predominant spinal muscular atrophy (SMALED1) and axonal Charcot-Marie-Tooth neuropathy (CMT2O) to neurodevelopmental syndromes with malformations of cortical development (MCD). Over 2,000 <em>DYNC1H1</em> missense alleles remain variants of uncertain significance (VUS) or conflicting in ClinVar.
+      </p>
+      <p>
+        Two practical issues motivate this atlas. First, even on identical variant scores, different gene-level ACMG/AMP calibrators assign discordant computational evidence codes, and expanded benign thresholds can lack local likelihood-ratio support in variants absent from gnomAD (<code>AC = 0</code>). Second, combining native 3D dynein structure and regional missense depletion with complementary predictors sharpens discrimination across the 4,646-residue heavy chain. This resource organizes three complementary layers:
+      </p>
+      <div class="guide-cards-grid">
+        <article class="guide-card">
+          <span class="tag tag-amber">Layer 1 &middot; ACMG/AMP Calibrator Audit</span>
+          <h3>8 Calibrators &amp; AC = 0 BP4 Policies</h3>
+          <p>
+            Across 2,085 unresolved missense alleles, seven gene-level calibrators span <strong>301</strong> AlphaMissense moderate pathogenic calls (14.4%) vs. <strong>204</strong> (9.8%) for REVEL (<strong>301</strong> vs. <strong>480</strong> [23.0%] including conservative genome-wide REVEL). Among 157 absent controls, PredictMD and fixed-window W = 50 exceed the 0.416 local benign Supporting limit above 0.169 across both Katz and boundary-valid Koopman (1984) score bounds; Policy 2 (capping &gt;0.099 at &minus;1) cuts negative two-criterion sums from 370 (PredictMD) and 384 (Exact) to 96, whereas Policy 3 (blanket &minus;1 cap) yields 0 negative sums. Under Koopman score intervals, a zero-false-positive absent-allele oracle reaches <code>8.76 &gt; 5.79</code> (vs. Haldane-Katz <code>4.40</code>), while observed AlphaMissense &ge;0.906 fails (<code>3.39</code>) due to 2/21 absent benign false positives.
+          </p>
+        </article>
+        <article class="guide-card">
+          <span class="tag tag-teal">Layer 2 &middot; Dynein Structure &amp; LOCO</span>
+          <h3>Four-Model Integrative Ensemble</h3>
+          <p>
+            Pairing the native dynein structural score (across autoinhibited phi-particle and activated DDA-LIS1 states) with 31-codon leave-one-codon-out (LOCO) depletion and five missense predictors achieves AUROC <strong>0.9882</strong> across 360 controls (vs. 0.9773 AlphaMissense, 0.9598 REVEL; symmetric 50-group 3D-contact-union CV <strong>0.9869</strong>; 19-group joint 30-AA &cup; 3D-CV <strong>0.9875</strong>; research score uncalibrated for ACMG/AMP).
+          </p>
+        </article>
+        <article class="guide-card">
+          <span class="tag tag-violet">Layer 3 &middot; Phenotype, LoF &amp; AlphaGenome 2 RNA</span>
+          <h3>MCD Gradient, ClinGen HI = 0 &amp; Paired RNA Splicing</h3>
+          <p>
+            Reported MCD concentrates in Motor/Stalk vs. Tail/Dimerization (28/32 vs. 17/52, OR 14.41; confirmed &ge;1-star P/LP OR 23.07), while variant-level structural gains reflect unconfirmed literature entries. Canonical MANE LoF analysis aligns with ClinGen HI = 0 (112 gnomAD LoFs vs. 15 ClinVar PTVs), and paired AlphaGenome 2 across 486 missense alleles flags in-frame cryptic tail deletions (<code>p.Met466Val</code>, <code>p.Ile353Val</code>, <code>p.Ala356Val</code> [AM 0.961]) and canonical donor loss (<code>p.Lys1514Arg</code>, 39.6 pp, E21&ndash;E22 &minus;20.8%), alongside population-observed in-frame hits (<code>p.Ala3953Val</code> AC = 8, <code>p.Val3935Met</code> AC = 5), while staying flat on RT-PCR-positive <code>c.8343+5G&gt;A</code> (0.0088&ndash;0.0539%).
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="three-steps" class="guide-section">
+      <h2>2. How to Use the Atlas in 3 Steps</h2>
+      <ol class="step-list">
+        <li>
+          <strong>Step 1: Search the variant in Variant Lookup.</strong>
+          Enter the protein change (<code>p.His306Arg</code> or <code>H306R</code>), coding change (<code>c.917A&gt;G</code>), GRCh38 coordinate, or codon in the <a href="index.html">Variant Lookup (4,386)</a> tab. For intronic splicing or truncating sentinels (<code>c.8343+5G&gt;A</code>, <code>p.Arg2492Ter</code>), open the <a href="index.html?tab=lof">LoF, Splicing &amp; UCSC Hub</a> tab.
+        </li>
+        <li>
+          <strong>Step 2: Inspect calibrator agreement and BP4 Policy 1 vs. Policy 2.</strong>
+          Click any row to open the detail card. Check whether <code>acmgscaler</code> Exact, PredictMD, Matched Platt, and Genome-Wide assign the same PP3/BP4 tier. If the variant is absent from gnomAD (<code>AC = 0</code>) and has an AlphaMissense score between <code>0.169</code> and <code>0.642</code>, toggle the interactive Policy 1 / Policy 2 / Policy 3 simulator to see how expanded BP4 thresholds affect the net PM2 Supporting + BP4 point sum.
+        </li>
+        <li>
+          <strong>Step 3: Cross-check the integrative ensemble, 3D location, splicing, and clinical context.</strong>
+          Compare the integrative ensemble, baseline integrative model, native dynein structural score, and 31-codon LOCO depletion alongside SpliceAI (&ge;0.20 alert). Click <em>Inspect in 3D Homodimer</em> to locate the residue on the OFF-Phi and ON-DDA-LIS1 complexes, and document the predictor, calibration method, and frequency stratum in your curation note.
+        </li>
+      </ol>
+    </section>
+
+    <section id="case-examples" class="guide-section">
+      <h2>3. Three Clinical Walkthrough Examples</h2>
+      <p>Click any case below to inspect it live in the interactive atlas:</p>
+      <div class="guide-cards-grid">
+        <article class="guide-card">
+          <span class="tag tag-red">Example A &middot; Concordant Motor-Domain MCD</span>
+          <h3><code>p.Arg1962Cys</code> (AAA1 Motor Domain)</h3>
+          <p>
+            Population-absent (<code>AC = 0</code>) catalytic AAA1 substitution associated with severe cortical malformations and impaired single-molecule processivity (Hoang et al. 2017). Concordant across the integrative ensemble, native dynein structural score, LOCO depletion, and all gene-level PP3 calibrators.
+          </p>
+          <p><a class="btn btn-secondary" href="index.html?variant=p.Arg1962Cys">Inspect p.Arg1962Cys in Atlas</a></p>
+        </article>
+        <article class="guide-card">
+          <span class="tag tag-amber">Example B &middot; Tail Dimerization BP4 Trap</span>
+          <h3><code>p.His306Arg</code> (Tail Dimerization, LOD 3.6)</h3>
+          <p>
+            Classic CMT2O pedigree variant with maximum cosegregation LOD 3.6 (Weedon et al. 2011), four concordant clinical laboratories (2-star ClinVar P/LP), and reduced run length (Hoang et al. 2017). Quaternary modeling places His306 3.15 &Aring; from cytoplasmic &beta;-actin (ACTB, 100% human-identical) in the dynactin filament of PDB 6F1T (pure-3D OOF <code>0.8307</code>, clean partner <code>0.9915</code>, 95.6th percentile DDA score), whereas AlphaMissense scores <code>0.3257</code> (inside PredictMD Moderate <code>0.233–0.363</code>!) and the integrative ensemble scores <code>0.4305</code>, illustrating why expanded BP4 cutoffs must never override segregation and functional evidence.
+          </p>
+          <p><a class="btn btn-secondary" href="index.html?variant=p.His306Arg">Inspect p.His306Arg in Atlas</a></p>
+        </article>
+        <article class="guide-card">
+          <span class="tag tag-violet">Example C &middot; Dual-Mechanism Splice &amp; AlphaGenome 2 Checks</span>
+          <h3><code>p.Met466Val</code>, <code>p.Ile353Val</code> &amp; <code>c.8343+5G&gt;A</code></h3>
+          <p>
+            Coding substitution <code>p.Met466Val</code> (<code>c.1396A&gt;G</code>, AC = 0) scores low on AlphaMissense (<code>0.4003</code>) and the integrative ensemble (<code>0.0261</code>) yet carries <strong>SpliceAI 0.849</strong> and a paired AlphaGenome 2 predicted in-frame cryptic donor (<code>p.Met466_Gln487del</code>, &minus;22 AA, median 33.2% aberrant share). Unresolved tail VUS <code>p.Ile353Val</code> (<code>c.1057A&gt;G</code>) predicts a &minus;59 AA Exon 6 deletion (median 22.7%, up to 47.9% in NPCs) spanning 7 experimentally resolved OFF-Phi interface positions &le;10 &Aring; in PDB 9BLY (closest 5.61 &Aring;; 0 native ON). Conversely, intronic <code>c.8343+5G&gt;A</code> (AC = 35) causes exon 41 skipping on qualitative blood RT-PCR despite flat SpliceAI (<code>0.0029</code>) and AlphaGenome 2 (<code>0.0088&ndash;0.0539%</code>), and stop-gained <code>p.Arg2492Ter</code> exemplifies ClinGen HI = 0 overlap.
+          </p>
+          <p style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+            <a class="btn btn-secondary" href="index.html?variant=p.Met466Val">Inspect p.Met466Val</a>
+            <a class="btn btn-secondary" href="index.html?variant=p.Ile353Val">Inspect p.Ile353Val</a>
+            <a class="btn btn-secondary" href="index.html?tab=lof">Open LoF &amp; Splicing Tab</a>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="what-is-useful" class="guide-section">
+      <h2>4. What This Atlas Is Useful For vs. Important Boundaries</h2>
+      <div class="two-col-grid">
+        <article class="guide-card">
+          <h3>Clinically &amp; Genetically Useful</h3>
+          <ul class="clean-list">
+            <li>Instantly seeing whether a rare <em>DYNC1H1</em> VUS changes ACMG/AMP evidence strength depending on whether a laboratory uses Genome-Wide, PredictMD, Matched Platt, or <code>acmgscaler</code> thresholds.</li>
+            <li>Identifying population-absent (<code>AC = 0</code>) alleles sitting in expanded BP4 intervals (<code>0.169</code> to <code>0.642</code>) where local likelihood ratios lack statistical confirmation.</li>
+            <li>Evaluating the integrative ensemble and native 3D dynein context (dynein structural score + 31-codon LOCO) alongside single predictors and 3D homodimer conformations.</li>
+            <li>Checking canonical MANE Select (<code>NM_001376.5</code>) coordinates, ClinGen HI = 0 LoF overlap, and exonic/intronic SpliceAI (&ge;0.20) alerts.</li>
+          </ul>
+        </article>
+        <article class="guide-card">
+          <h3>Important Boundaries (Research Resource Only)</h3>
+          <ul class="clean-list">
+            <li><strong>Not an ACMG/AMP clinical classifier for the integrative ensemble:</strong> Ensemble outputs are continuous research scores evaluated internally on 360 controls; prospective independent validation is required before assigning clinical PP3/BP4 cutoffs to the ensemble.</li>
+            <li><strong>Missing normal brain MRI documentation:</strong> Zero of 46 purely neuromuscular records in Table S12 documented an explicit normal individual brain MRI; domain odds ratios measure reported variant-level presentations.</li>
+            <li><strong>Sparse AC = 0 benign controls:</strong> Only 21 benign benchmark controls had <code>AC = 0</code>, limiting precision on both the benign and pathogenic extremes in absent alleles.</li>
+            <li><strong>Stored scores only:</strong> Eight multinucleotide substitutions lack dbNSFP predictors, and novel uncataloged variants are not scored on the fly.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="glossary" class="guide-section">
+      <h2>5. Searchable Plain-Language Glossary (A–Z)</h2>
+      <p class="section-intro">
+        Type any term or abbreviation seen in the atlas (for example <code>BP4</code>, <code>PredictMD</code>, <code>Policy 2</code>, <code>Ensemble</code>, <code>LOCO</code>, <code>MCD</code>, <code>HI</code>, <code>SpliceAI</code>) to filter instantly.
+      </p>
+      <div class="controls-bar">
+        <label class="field field-grow">
+          <span>Filter glossary terms</span>
+          <input type="search" id="glossary-search" placeholder="e.g. PredictMD, acmgscaler, Policy 2, AC=0, Ensemble, Structure, LOCO, HI=0" autocomplete="off">
+        </label>
+      </div>
+      <p id="glossary-count" class="table-meta"></p>
+
+      <div id="glossary-list" class="glossary-grid">
+        <article class="glossary-item" id="term-ac0" data-keywords="ac=0 absent gnomad spectrum effect likelihood ratio">
+          <h3>AC = 0 (Population-Absent Stratum)</h3>
+          <p>Variants with allele count zero in gnomAD v4.1 (157 reference controls: 136 P/LP and 21 B/LB; 1,113 unresolved VUS/Conflicting). Because most benign controls are observed in population databases, conditioning on <code>AC = 0</code> sharply reduces benign counts and changes local likelihood-ratio precision relative to full-cohort estimates.</p>
+        </article>
+        <article class="glossary-item" id="term-calibrators" data-keywords="acmgscaler predictmd platt skew-normal pejaver w=50 calibrator pp3 bp4">
+          <h3>ACMG/AMP Gene-Level Calibrators</h3>
+          <p>Statistical frameworks translating continuous predictor scores into discrete Bayesian evidence weights (Supporting &plusmn;1, Moderate &plusmn;2, Strong &plusmn;4 Tavtigian points). This atlas compares Genome-Wide cutoffs (Pejaver 2022, Bergquist 2025), PredictMD (hierarchical Platt / MixSkewNorm), Matched Platt, Logit-SkewNorm, <code>acmgscaler</code> (Exact, 86-Cluster, Logit-Cluster), and Pejaver fixed-window W = 50.</p>
+        </article>
+        <article class="glossary-item" id="term-bergquist" data-keywords="bergquist +3 point strong 0.972 0.990 alphamissense">
+          <h3>Bergquist +3-Point Tier (AlphaMissense 0.972 to &lt;0.990)</h3>
+          <p>Additional genome-wide calibration tier introduced by Bergquist et al. (2025). In <em>DYNC1H1</em>, pairing PM2 Supporting (+1) with one Moderate criterion (+2) brings 175 absent VUS/Conflicting alleles to &ge;+6 points at &ge;0.990, rising to 270 alleles when the +3-point band is included.</p>
+        </article>
+        <article class="glossary-item" id="term-policies" data-keywords="bp4 policy 1 policy 2 policy 3 pm2 tavtigian points downgrade cap">
+          <h3>BP4 Scoring Policies 1, 2, and 3</h3>
+          <p>Three explicit rules modeling PM2 Supporting (+1) paired with BP4 across 1,113 absent unresolved alleles: <strong>Policy 1 (Uncapped)</strong> allows &minus;2 Moderate across expanded gene-level bands (370 PredictMD, 384 Exact negative sums); <strong>Policy 2 (Extension Cap)</strong> retains &minus;2 only at genome-wide &le;0.099 and caps higher eligible scores at &minus;1 (96 negative sums); <strong>Policy 3 (Blanket Cap)</strong> limits every BP4 call to &minus;1 (0 negative sums).</p>
+        </article>
+        <article class="glossary-item" id="term-hi0" data-keywords="clingen hi haploinsufficiency score 0 lof ptv pvs1 3n nmd">
+          <h3>ClinGen Haploinsufficiency (HI) Score 0</h3>
+          <p>Indicates that haploinsufficiency is unestablished as a primary disease mechanism for dominant <em>DYNC1H1</em> disorders. Consistent with HI = 0, 112 distinct MANE Select gnomAD v4.1 PASS HC-LOFTEE variants (166 allele copies) overlap 15 ClinVar truncations in 3n exon phase (P = 0.171 / disjoint 0.252) and domain distribution, requiring case-level PVS1 assessment.</p>
+        </article>
+        <article class="glossary-item" id="term-loco" data-keywords="loco leave-one-codon-out regional constraint rmc depletion gnomad">
+          <h3>LOCO (31-Codon Leave-One-Codon-Out Missense Depletion)</h3>
+          <p>Smooth CpG-adjusted observed-to-expected gnomAD v4.1 missense depletion computed across a 31-codon window after removing the focal codon so the variant's own allele count never leaks into the predictor. Tracks 32 piecewise gnomAD v4.1.1 RMC intervals at Spearman rho = 0.776 on controls.</p>
+        </article>
+        <article class="glossary-item" id="term-mane" data-keywords="mane select nm_001376.5 enst00000360184 q14204 grch38 exons">
+          <h3>MANE Select Reference (NM_001376.5 / ENST00000360184.10)</h3>
+          <p>Canonical clinical reference transcript for <em>DYNC1H1</em> on GRCh38 (<code>chr14:101,964,573-102,056,443</code>, plus strand, 78 exons, 13,941 nt CDS, 4,646 aa UniProt <code>Q14204</code>). Filtering gnomAD LoFs to MANE Select removes 11 non-MANE transcript artifacts.</p>
+        </article>
+        <article class="glossary-item" id="term-mcd" data-keywords="mcd malformations cortical development smaled1 cmt2o neuromuscular mri">
+          <h3>MCD vs. Neuromuscular (SMALED1 / CMT2O) Spectrum</h3>
+          <p><em>DYNC1H1</em> phenotypes span spinal muscular atrophy (SMALED1), axonal neuropathy (CMT2O), and cortical malformations (MCD, including pachygyria/polymicrogyria). In published clinical tables, reported MCD concentrates in Motor/Stalk over Tail/Dimerization (28/32 vs. 17/52, OR 14.41), though 0/46 purely neuromuscular entries documented a normal individual brain MRI.</p>
+        </article>
+        <article class="glossary-item" id="term-release" data-keywords="gnomad v2 v3 v4 release overlap circularity training proxy">
+          <h3>gnomAD v2/v3 Release-Overlap Proxy</h3>
+          <p>Proportion of benign benchmark controls already present in earlier gnomAD v2.1.1 or v3.1.2 releases (194/219 = 88.6%; 100% of 2-star benign controls). Absence from v2/v3 defines a lower-overlap subset (25 benign controls: 10 v4.1-only, 15 absent from all queried releases) to audit training-exposure effects.</p>
+        </article>
+        <article class="glossary-item" id="term-spliceai" data-keywords="spliceai alphagenome 2 atlas splicing exon 41 c.8343+5g>a rt-pcr met466val ile353val">
+          <h3>SpliceAI &amp; Paired AlphaGenome 2 RNA/Splicing</h3>
+          <p>Five-model SpliceAI (&ge;0.20) flagged 4,889 of 275,613 <em>DYNC1H1</em> GRCh38 SNVs (3,342 concordant with AlphaGenome Atlas &ge;0.15) and detected 7/7 pathogenic intronic benchmark SNVs (AUROC 0.9994). Paired AlphaGenome 2 (1-Mb sequence window across 17 GTEx and ENCODE RNA-seq tracks) evaluated 486 unique missense alleles and 89 GTEx eQTL SNVs: adding paired RNA/splicing features left ClinVar ensemble discrimination unchanged (&Delta;AUROC +0.0009, 95% CI &minus;0.0008 to +0.0035) and matched GTEx eQTL signs at chance (52.3%, 89-SNV cluster 95% CI 45.9&ndash;58.5%), whereas targeted cis-splicing triage predicted 20 cis-local events including in-frame cryptic tail deletions (<code>p.Met466Val</code>, <code>p.Ile353Val</code>, <code>p.Ala356Val</code>) while remaining flat on RT-PCR-positive <code>c.8343+5G&gt;A</code> (0.0088&ndash;0.0539% aberrant share).</p>
+        </article>
+        <article class="glossary-item" id="term-stage1c" data-keywords="ensemble baseline dynein structure integrative model determinism">
+          <h3>Four-Model Integrative Ensemble &amp; Dynein Structural Score</h3>
+          <p>Deterministic four-model ensemble uniting the native <strong>dynein structural score</strong>, 31-codon LOCO depletion, and five missense predictors (AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC). Achieves AUROC <strong>0.9882</strong> overall (log loss 0.1422 vs. 0.1668 baseline integrative model, improved in 60/86 groups; AC = 0 AUROC 0.9772 vs. 0.9800 baseline).</p>
+        </article>
+      </div>
+    </section>
+    <section id="collaboration" class="guide-section">
+      <h2>6. Scientific &amp; Clinical Collaboration on Uncertain <em>DYNC1H1</em> Variants</h2>
+      <p>
+        We welcome academic and clinical collaborations with clinicians, clinical geneticists, diagnostic laboratories, and functional genomics groups evaluating unresolved <em>DYNC1H1</em> variants of uncertain significance (VUS), novel coding or splice-region substitutions not yet cataloged in the 4,386-allele atlas, discordant neuromuscular versus cortical malformation cases, or candidates for RNA and minigene validation.
+      </p>
+      <div class="two-col-grid">
+        <article class="guide-card">
+          <h3>How to Reach Out</h3>
+          <p>
+            <strong>Univ.-Prof. Dr. med. Sebahattin Cirak</strong><br>
+            Head, Division of Neuropediatrics, Metabolics and Social Pediatrics, Ulm University Medical Center, Ulm University, Frauensteige 10, 89075 Ulm, Germany &amp; German Center for Child and Adolescent Health (DZKJ), Partner Site Ulm.<br>
+            Email: <a href="mailto:sebahattin.cirak@uni-ulm.de"><code>sebahattin.cirak@uni-ulm.de</code></a> &middot; Tel.: <code>+49 731 500-57025</code> &middot; ORCID: <code>0009-0001-1011-2618</code>.
+          </p>
+          <p>
+            <a class="btn btn-primary" href="mailto:sebahattin.cirak@uni-ulm.de?subject=DYNC1H1%20Collaboration%20Inquiry%20(De-Identified%20Variant)&amp;body=Dear%20Prof.%20Cirak%2C%0A%0AI%20am%20reaching%20out%20regarding%20a%20scientific%20or%20clinical%20collaboration%20on%20a%20DYNC1H1%20variant%20(strictly%20de-identified%20summary%20only%2C%20no%20patient%20identifiers)%3A%0A%0A-%20Variant%20(NM_001376.5%20c.%20%2F%20p.)%3A%20%0A-%20Inheritance%20%2F%20Segregation%3A%20%0A-%20Clinical%20category%20%2F%20Brain%20MRI%20status%3A%20%0A-%20RNA%20or%20functional%20validation%20interest%3A%20%0A%0ABest%20regards%2C%0A">
+              Email Collaboration Inquiry (De-Identified)
+            </a>
+          </p>
+        </article>
+        <article class="guide-card">
+          <h3>Privacy &amp; Data Protection</h3>
+          <p>
+            Please share strictly pseudonymized variant and phenotype summaries only (HGVS <code>NM_001376.5</code> c./p. nomenclature, inheritance, broad phenotype/MRI category). Never send patient names, dates of birth, medical record numbers, or identifiable clinical records by unencrypted email. Institutional ethics and data-sharing agreements are arranged before any formal case exchange.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>DYNC1H1 Clinician &amp; Geneticist Guide (v9.4.21)</strong> &middot;
+      Sebahattin Cirak, MD (ORCID 0009-0001-1011-2618, <code>sebahattin.cirak@uni-ulm.de</code>) &middot;
+      Ulm University Medical Center &amp; DZKJ &middot; Research Resource Only.
+    </div>
+  </footer>
+</body>
+</html>

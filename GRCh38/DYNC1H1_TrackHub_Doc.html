@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DYNC1H1 GRCh38 UCSC Track Hub Documentation (v9.4.21)</title>
+  <style>body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 920px; margin: 28px auto; line-height: 1.55; color: #1e293b; padding: 0 18px; } h1, h2 { color: #0f172a; } table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; } th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; } th { background: #f8fafc; } code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }</style>
+</head>
+<body>
+  <h1><i>DYNC1H1</i> Integrative Structure, Constraint &amp; Variant Calibration Track Hub (GRCh38 / hg38, v9.4.21)</h1>
+  <p><strong>Canonical Reference Locus:</strong> Human <i>DYNC1H1</i> (<code>ENSG00000197102</code>, <code>GRCh38 chr14:101,964,573-102,056,443</code>, <code>+</code> strand), MANE Select <code>NM_001376.5</code> / <code>ENST00000360184.10</code> (78 exons, 13,941-nt CDS, 4,646 amino acids, UniProt <code>Q14204</code>).</p>
+  <p><strong>Companion Resource:</strong> Accompanies <i>Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in DYNC1H1</i> (Sebahattin Cirak, MD; ORCID <code>0009-0001-1011-2618</code>; <code>sebahattin.cirak@uni-ulm.de</code>; Ulm University Medical Center &amp; German Center for Child and Adolescent Health, DZKJ Partner Site Ulm).</p>
+  <h2>GRCh38 Track Specifications</h2>
+  
+  <table>
+    <thead>
+      <tr><th>Track</th><th>Format</th><th>Contents &amp; Color Key (GRCh38 / hg38)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>DYNC1H1 78 Exons</b></td>
+        <td><code>bigBed 9</code></td>
+        <td>All 78 canonical coding exons of MANE Select <code>NM_001376.5</code> (<code>ENST00000360184.10</code>): <b>Teal</b> (<code>#0F766E</code>) = 34 internal frame-preserving <code>3n</code> exons; <b>Slate</b> (<code>#64748B</code>) = 43 phase-shifting exons; <b>Red</b> (<code>#B91C1C</code>) = terminal Exon 78 (note: the 55-nt NMD-escape zone spans the last 55 coding nucleotides of penultimate Exon 77 [<code>c.13758</code>&ndash;<code>c.13812</code>] plus terminal Exon 78 [<code>c.13813</code>&ndash;<code>c.13941</code>]).</td>
+      </tr>
+      <tr>
+        <td><b>DYNC1H1 Missense</b></td>
+        <td><code>bigBed 9</code></td>
+        <td>All <code>4,386</code> cataloged coding missense alleles with stored four-model integrative ensemble (<code>Ens</code>), baseline integrative (<code>Base</code>), AlphaMissense (<code>AM</code>), and REVEL (<code>REV</code>) scores. Colors: <b>Crimson</b> = ClinVar &ge;1-star P/LP or published cohort; <b>Teal</b> = ClinVar &ge;1-star B/LB; <b>Amber</b> = unresolved VUS/Conflicting with <code>Ens &ge; 0.80</code>; <b>Blue</b> = unresolved VUS/Conflicting with <code>0.20 &le; Ens &lt; 0.80</code>; <b>Slate-Violet</b> = unresolved VUS/Conflicting with <code>Ens &lt; 0.20</code>; <b>Dark Grey</b> (<code>#6E7681</code>) = unscored MNVs lacking dbNSFP/AlphaMissense scores (<code>n = 8</code>); <b>Light Grey</b> = population/LOVD background.</td>
+      </tr>
+      <tr>
+        <td><b>DYNC1H1 All 11833</b></td>
+        <td><code>bigBed 9</code></td>
+        <td>Complete set of <code>11,833</code> harmonized public GRCh38 alleles across the <i>DYNC1H1</i> locus (ClinVar, gnomAD v4.1, LOVD v3, published cohorts). Colors: <b>Crimson</b> = &ge;1-star P/LP or published; <b>Violet</b> = truncating (PTV) or SpliceAI &ge; 0.20; <b>Amber</b> = VUS/Conflicting; <b>Teal</b> = &ge;1-star B/LB; <b>Grey</b> = population/LOVD background.</td>
+      </tr>
+      <tr>
+        <td><b>Native 3D Score</b></td>
+        <td><code>bigWig</code></td>
+        <td>Per-codon mean native dynein 3D structural score across all <code>4,646</code> residues (<code>13,938</code> coding bp, averaged over 19 non-synonymous amino acids per codon; range <code>0.000</code> to <code>0.390</code>). Built from native experimental heavy-atom/C&beta; packing, homodimer <code>OFF-Phi</code> vs. <code>ON-DDA</code> opening, LIS1/nucleotide/tubulin/cargo-adaptor interfaces, coiled-coil heptad phase, and homodimer GNM strain (zero evolutionary conservation and zero population frequency inputs).</td>
+      </tr>
+      <tr>
+        <td><b>GNM Hinge Strain</b></td>
+        <td><code>bigWig</code></td>
+        <td>Kirchhoff Gaussian Network Model slow-mode mechanical hinge strain across the 9,292-AA cytoplasmic dynein-1 homodimer (<code>4,646</code> codons; range <code>0.0001</code> to <code>1.000</code>).</td>
+      </tr>
+      <tr>
+        <td><b>31-Codon LOCO</b></td>
+        <td><code>bigWig</code></td>
+        <td>Leave-one-codon-out (<code>LOCO</code>) 31-codon CpG-calibrated regional missense depletion (<code>1 - O/E</code>; range <code>0.000</code> to <code>0.935</code>), excluding the focal codon to prevent variant-level frequency leakage.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Usage &amp; Disclaimer</h2>
+  <p>Research resource only (not a certified medical device). All variants come exclusively from public datasets (ClinVar, gnomAD v4.1, LOVD v3, and published literature). Pure author-derived track annotations (78-exon map, native 3D score, GNM strain, 31-codon LOCO) and documentation are released under <code>CC-BY-4.0</code>; author-written code under <code>CC-BY-NC-4.0</code>; variant tracks embedding third-party per-variant scores (<code>DYNC1H1_Missense_Integrative_4386</code>, <code>DYNC1H1_Harmonized_Locus_11833</code>) remain subject to upstream source licenses and AlphaGenome non-commercial terms.</p>
+</body>
+</html>

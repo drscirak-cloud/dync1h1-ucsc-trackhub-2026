@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DYNC1H1 Variant Calibration, Structure &amp; Constraint Atlas (GRCh38)</title>
+  <meta name="description" content="Interactive GRCh38/hg38 clinician, geneticist, and scientist explorer for 4,386 DYNC1H1 missense alleles (NM_001376.5 / Q14204), 8 ACMG/AMP gene-level calibrators, BP4 Policies 1-3, four-model integrative ensemble, 3D homodimer structures, and UCSC Track Hub.">
+  <meta name="keywords" content="DYNC1H1, cytoplasmic dynein-1, SMALED1, CMT2O, malformations of cortical development, MCD, ACMG/AMP calibration, PP3, BP4, PredictMD, acmgscaler, AlphaMissense, REVEL, integrative ensemble, GRCh38, NM_001376.5, p.His306Arg, UCSC Track Hub">
+  <meta name="author" content="Sebahattin Cirak, MD">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DYNC1H1 Variant Calibration &amp; Integrative Structure Atlas (GRCh38)">
+  <meta property="og:description" content="Interactive explorer for 4,386 DYNC1H1 missense alleles, 8 ACMG/AMP calibrators, AC=0 BP4 policies, four-model integrative ensemble (AUROC 0.9882), 3D homodimer viewer, and UCSC Track Hub.">
+  <meta property="og:image" content="https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/webapp/preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300468B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='%23fff'%3ED1%3C/text%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "DYNC1H1 Variant Calibration, Structure & Regional Constraint Atlas (GRCh38)",
+    "url": "https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/",
+    "applicationCategory": "ReferenceApplication",
+    "operatingSystem": "Web",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "author": {
+      "@type": "Person",
+      "name": "Sebahattin Cirak",
+      "sameAs": "https://orcid.org/0009-0001-1011-2618",
+      "email": "sebahattin.cirak@uni-ulm.de"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="webapp/styles.css">
+  <script src="https://3dmol.org/build/3Dmol-min.js" defer></script>
+  <script src="webapp/app.js" defer></script>
+</head>
+<body data-view-mode="clinician">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="badge-pill">GRCh38 / hg38 &middot; MANE Select NM_001376.5 &middot; UniProt Q14204 &middot; v9.4.21 Research Resource</span>
+        <h1><em>DYNC1H1</em> Variant Calibration &amp; Integrative Structure Atlas</h1>
+        <p class="subtitle">
+          Integrating cytoplasmic dynein-1 structure and 31-codon regional constraint with missense predictors and multi-method ACMG/AMP calibration.
+          Sebahattin Cirak, MD (Ulm University Medical Center &amp; DZKJ Partner Site Ulm).
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="clinical-guide.html">Clinician Guide &amp; Glossary</a>
+        <a class="btn btn-secondary" href="science-guide.html">Scientific Theory</a>
+        <a class="btn btn-secondary" href="#collaboration">Collaborate on VUS</a>
+        <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&amp;hubUrl=https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/hub.txt&amp;position=chr14:101964573-102056443">
+          Open in UCSC Browser
+        </a>
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Cycle color theme">Theme: Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-banner" role="note" aria-label="Research resource disclaimer">
+      <strong>Research Resource Only (Not a Diagnostic Device):</strong>
+      This explorer displays stored research scores, ACMG/AMP calibration summaries, and paired AlphaGenome 2 splicing predictions (486 prioritized alleles; 90 scanned for discrete aberrant junctions) for 4,386 cataloged <em>DYNC1H1</em> missense alleles (<code>v9.4.21</code>). It does not compute scores for novel variants, is not a certified medical device, and does not replace formal ACMG/AMP curation, family segregation, brain MRI review, or genetic counseling. Click any <span aria-hidden="true"><strong>ⓘ</strong></span> icon for plain-language explanations, or open the <a href="clinical-guide.html">Clinician Guide &amp; Glossary</a> and <a href="science-guide.html">Scientific Theory</a>.
+    </div>
+
+    <div class="audience-bar" aria-label="Display mode and companion guides">
+      <div class="mode-group">
+        <span class="mode-label">Display Mode:</span>
+        <div class="mode-switch" role="group" aria-label="Switch between Clinician and Full Statistical view">
+          <button type="button" id="mode-clinician" class="mode-btn" aria-pressed="true">Clinician &amp; Geneticist View</button>
+          <button type="button" id="mode-scientist" class="mode-btn" aria-pressed="false">Full Calibration &amp; Statistical View</button>
+        </div>
+      </div>
+      <div class="guide-links-row">
+        <a class="chip" href="clinical-guide.html">New here? Clinician Guide &amp; Glossary &rarr;</a>
+        <a class="chip" href="science-guide.html">Calibration &amp; Structural Theory &rarr;</a>
+        <a class="chip" href="#collaboration">Uncertain or novel variant? Collaborate &rarr;</a>
+      </div>
+    </div>
+
+    <section class="kpi-grid" aria-label="Key study metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Cataloged Missense Atlas <button type="button" class="info-tip-btn" data-tip="atlas" aria-label="Explain missense atlas">i</button></span>
+        <strong class="kpi-value">4,386 Alleles</strong>
+        <span class="kpi-note kpi-note-clin">4,386 searchable cataloged missense alleles (4,378 scored with full predictors; 8 MNVs unscored; 2,085 scored VUS/Conflicting).</span>
+        <span class="kpi-note kpi-note-sci">360 &ge;1-star controls (141 P / 219 B, 86 groups); 90 &ge;2-star; 157 AC = 0; 11,833 harmonized locus alleles</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Calibrator Divergence (Unresolved) <button type="button" class="info-tip-btn" data-tip="calibrators" aria-label="Explain calibrator divergence">i</button></span>
+        <strong class="kpi-value">301 vs. 204</strong>
+        <span class="kpi-note kpi-note-clin">Seven gene-level calibrators shift 301 AlphaMissense moderate calls (14.4%) vs. 204 for REVEL; 300 vs. 56 five-tier shifts (Exact vs. PredictMD).</span>
+        <span class="kpi-note kpi-note-sci">Exact vs. PredictMD: 300 AM / 56 REVEL (1-tier each); across all 7 calibrators: 220 AM / 1 REVEL span 2 tiers; 295/52 excl. 58 SpliceAI &ge;0.20</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">AC = 0 BP4 Safety Cap <button type="button" class="info-tip-btn" data-tip="bp4cap" aria-label="Explain AC = 0 BP4 cap">i</button></span>
+        <strong class="kpi-value">370 / 384 &rarr; 96</strong>
+        <span class="kpi-note kpi-note-clin">Capping benign scores above 0.099 at &minus;1 prevents hundreds of unconfirmed negative sums across 1,113 population-absent unresolved alleles (1,079 VUS, 34 Conflicting).</span>
+        <span class="kpi-note kpi-note-sci">1M-resample AC = 0 Katz/Haldane: PredictMD 0.464/0.509 &amp; W=50 0.559/0.748 &gt; 0.416; GW &le;0.169 = 0.080</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Integrative Ensemble <span class="tag tag-amber" style="font-size:0.65rem;vertical-align:middle;">Research Score (Uncalibrated for ACMG/AMP)</span> <button type="button" class="info-tip-btn" data-tip="stage1c" aria-label="Explain four-model integrative ensemble">i</button></span>
+        <strong class="kpi-value">AUROC 0.9882</strong>
+        <span class="kpi-note kpi-note-clin">Research score combining dynein structure and regional constraint (not calibrated for clinical PP3/BP4); outperforms AlphaMissense (0.9773) and REVEL (0.9598).</span>
+        <span class="kpi-note kpi-note-sci">50-grp 3D-CV 0.9869 · 19-grp Joint 0.9875 · LogLoss 0.1422 vs. 0.1644 tuned baseline (baseline leads AC = 0 0.9800 &amp; 2023 split 0.989)</span>
+      </article>
+    </section>
+
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" aria-label="DYNC1H1 atlas views">
+        <button type="button" role="tab" id="tab-atlas" class="tab-btn" aria-selected="true" aria-controls="panel-atlas">
+          Variant Lookup (4,386)
+        </button>
+        <button type="button" role="tab" id="tab-calibration" class="tab-btn" aria-selected="false" aria-controls="panel-calibration" tabindex="-1">
+          Calibrators, Policies &amp; Models
+        </button>
+        <button type="button" role="tab" id="tab-structure" class="tab-btn" aria-selected="false" aria-controls="panel-structure" tabindex="-1">
+          3D Homodimer (OFF-Phi / ON-DDA)
+        </button>
+        <button type="button" role="tab" id="tab-lof" class="tab-btn" aria-selected="false" aria-controls="panel-lof" tabindex="-1">
+          LoF, Splicing &amp; UCSC Hub
+        </button>
+        <button type="button" role="tab" id="tab-guide" class="tab-btn" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
+          Guide &amp; Glossary
+        </button>
+      </div>
+
+      <!-- TAB 1: Variant Lookup -->
+      <section role="tabpanel" id="panel-atlas" aria-labelledby="tab-atlas">
+        <div class="panel-inner">
+          <h2>Missense Variant Lookup, 8-Calibrator Matrix &amp; Interactive BP4 Policy Calculator</h2>
+          <p class="section-intro">
+            Search any cataloged <em>DYNC1H1</em> missense variant by HGVS protein (<code>p.His306Arg</code>, <code>H306R</code>), coding change (<code>c.917A&gt;G</code>), GRCh38 position, codon, or domain. Click any row to compare all 8 ACMG/AMP calibrators alongside the integrative ensemble and native dynein structural score.
+          </p>
+
+          <details class="quickstart-box">
+            <summary>3-Step Quickstart for Clinicians &amp; Clinical Geneticists</summary>
+            <div class="quickstart-grid">
+              <div class="quickstart-step">
+                <strong>1. Find your variant</strong>
+                Type <code>p.His306Arg</code>, <code>R1962C</code>, or filter to <em>Calibrator-Discordant AM (300)</em> or <em>AC = 0 Unresolved (1,113)</em>.
+              </div>
+              <div class="quickstart-step">
+                <strong>2. Compare calibrators &amp; BP4 Policy</strong>
+                Inspect whether <code>acmgscaler</code> Exact, PredictMD, and Genome-Wide agree. For <code>AC = 0</code> variants, test Policy 1 vs. Policy 2 before applying benign points.
+              </div>
+              <div class="quickstart-step">
+                <strong>3. Check 3D structure, splicing &amp; limits</strong>
+                Review the integrative ensemble, dynein structural score, LOCO depletion, SpliceAI (&ge;0.20), paired AlphaGenome 2 RNA/splicing predictions, and domain MCD enrichment, then inspect the residue on the 3D homodimer.
+              </div>
+            </div>
+          </details>
+
+          <div class="controls-bar">
+            <label class="field field-grow">
+              <span>Search variant (HGVS p., short AA, HGVS c., GRCh38 pos, codon)</span>
+              <input type="search" id="var-search" placeholder="e.g. p.His306Arg, R1962C, c.4552G&gt;A, 1518, AAA1" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Dynein Region</span>
+              <select id="region-filter">
+                <option value="all">All 6 Regions (aa 1–4,646)</option>
+                <option value="Tail/Dimerization">Tail / Dimerization (1–1,373)</option>
+                <option value="Linker">Linker (1,374–1,867)</option>
+                <option value="AAA1-AAA4a">AAA1–AAA4a Motor (1,868–3,168)</option>
+                <option value="Stalk/MTBD">Stalk / MTBD (3,169–3,551)</option>
+                <option value="AAA4b-AAA6">AAA4b–AAA6 Motor (3,552–4,221)</option>
+                <option value="C-Terminal (CTD)">C-Terminal Domain (4,222–4,646)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Cohort / Evidence Filter</span>
+              <select id="cohort-filter">
+                <option value="all">All 4,386 Missense Alleles</option>
+                <option value="vus">Unresolved VUS / Conflicting (2,085)</option>
+                <option value="vus_ac0">AC = 0 Unresolved (1,113)</option>
+                <option value="disc">Exact vs. PredictMD AM Discordant (300)</option>
+                <option value="bm_p">ClinVar Benchmark P/LP (141)</option>
+                <option value="bm_b">ClinVar Benchmark B/LB (219)</option>
+                <option value="mcd">Curated Clinical MCD/NM Series (119)</option>
+                <option value="func">Functional Assayed (Hoang / Marzo)</option>
+                <option value="splice">SpliceAI &ge; 0.20 Alert</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="preset-row" aria-label="Quick-inspect sentinel variants">
+            <span class="preset-label">Quick-Inspect Sentinels:</span>
+            <button type="button" class="chip" data-preset-var="p.His306Arg">p.His306Arg (Tail LOD 3.6)</button>
+            <button type="button" class="chip" data-preset-var="p.Met466Val">p.Met466Val (AG2 −22 AA)</button>
+            <button type="button" class="chip" data-preset-var="p.Ile353Val">p.Ile353Val (VUS −59 AA)</button>
+            <button type="button" class="chip" data-preset-var="p.Lys1514Arg">p.Lys1514Arg (Donor Loss)</button>
+            <button type="button" class="chip" data-preset-var="p.Glu1518Lys">p.Glu1518Lys (Linker MCD)</button>
+            <button type="button" class="chip" data-preset-var="p.Arg1962Cys">p.Arg1962Cys (AAA1 MCD)</button>
+            <button type="button" class="chip" data-preset-var="p.Tyr2641Cys">p.Tyr2641Cys (AAA3)</button>
+            <button type="button" class="chip" data-preset-var="p.Asp4314Gly">p.Asp4314Gly (Lower-Tail P)</button>
+            <button type="button" class="chip" data-preset-var="p.Leu2762Gln">p.Leu2762Gln (Upper-Tail B)</button>
+            <button type="button" class="chip" data-preset-var="p.Glu188Asp">p.Glu188Asp (Non-PASS Hom)</button>
+          </div>
+
+          <div id="detail-card-host"></div>
+
+          <p id="variants-meta" class="table-meta">Loading 4,386 cataloged DYNC1H1 missense alleles...</p>
+          <div class="table-wrapper" tabindex="0">
+            <table class="data-table clickable" id="variants-table">
+              <caption>Click any row to inspect the integrative ensemble, dynein structural score, LOCO depletion, all 8 calibrators, and Policy 1/2/3 point sums.</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="p">Variant (p. / c.) &#8597;</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="aa">Codon (Region) &#8597;</button></th>
+                  <th scope="col">ClinVar Status</th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="ac">gnomAD AC &#8597;</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="s1c">Ensemble &#8597;</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="am">AlphaMissense &#8597;</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="rev">REVEL &#8597;</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="t1a">Structure / LOCO &#8597;</button></th>
+                  <th scope="col">PredictMD / Exact (AM)</th>
+                </tr>
+              </thead>
+              <tbody id="variants-tbody"></tbody>
+            </table>
+          </div>
+          <div class="mt-sm">
+            <button type="button" id="btn-show-more" class="btn btn-secondary" hidden>Show more rows</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Calibrators, Policies & Integrative Models -->
+      <section role="tabpanel" id="panel-calibration" aria-labelledby="tab-calibration" hidden>
+        <div class="panel-inner">
+          <h2>Why Calibrator Divergence Motivates Unified Structural Integration</h2>
+          <p class="section-intro">
+            Gene-level ACMG/AMP calibrators shift evidence across 301 unresolved AlphaMissense alleles and lose benign likelihood-ratio precision in population-absent (<code>AC = 0</code>) controls. Integrating the native dynein structural score and 31-codon LOCO depletion with complementary predictors raises full-cohort discrimination to AUROC <strong>0.9882</strong> with exact reproducibility.
+          </p>
+
+          <h3>Table 1. Integrative Models vs. Single Predictors (20,000 Spatial-Group Resamples)</h3>
+          <div class="table-wrapper table-wrapper-auto">
+            <table class="data-table">
+              <caption>All four component models share the native dynein structural score and 31-codon LOCO depletion (0 missing values across 4,386 missense alleles).</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Reference Subset</th>
+                  <th scope="col">Model</th>
+                  <th scope="col">AUROC</th>
+                  <th scope="col">Avg Precision</th>
+                  <th scope="col">Log Loss</th>
+                  <th scope="col">Brier Score</th>
+                  <th scope="col">&Delta;AUROC (Ensemble &minus; Comparator, 95% CI)</th>
+                </tr>
+              </thead>
+              <tbody id="t1-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-lg">Table S16. Controlled Structural-Feature Ablations (ClinVar Pathogenicity &amp; Reported MCD) <button type="button" class="info-tip-btn" data-tip="mcd" aria-label="Explain Table S16 ablations">i</button></h3>
+          <div class="table-wrapper table-wrapper-auto">
+            <table class="data-table">
+              <caption>Identical covariates and grouped cross-validation folds with and without structural features (10,000 paired spatial-group resamples).</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Baseline Model</th>
+                  <th scope="col">Added Terms</th>
+                  <th scope="col">n (Groups)</th>
+                  <th scope="col">Baseline AUROC</th>
+                  <th scope="col">Extended AUROC</th>
+                  <th scope="col">&Delta;AUROC (95% CI)</th>
+                </tr>
+              </thead>
+              <tbody id="s16-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-lg">Population-Absent (AC = 0) Local Likelihood Ratios (1,000,000 Spatial-Group Resamples)</h3>
+          <div class="table-wrapper table-wrapper-auto">
+            <table class="data-table">
+              <caption>Target AC = 0 stratum (136 P/LP, 21 B/LB, 60 sequence-proximity groups). Local BP4 Supporting ceiling is 0.416; Moderate ceiling is 0.173; PP3 Moderate floor is 5.79.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">AC = 0 Score Band</th>
+                  <th scope="col">AlphaMissense Range</th>
+                  <th scope="col">P / B</th>
+                  <th scope="col">Point LR</th>
+                  <th scope="col">Katz 90%</th>
+                  <th scope="col">1M Bootstrap (Conditional / Haldane)</th>
+                  <th scope="col">Local Support</th>
+                </tr>
+              </thead>
+              <tbody id="ac0-lr-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-lg">Table 3. Multi-Method Gene-Level Calibrators &amp; Executable BP4 Policies</h3>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <caption>AC = 0 &le; &minus;1 counts shown in order: Policy 1 (Uncapped) / Policy 2 (Cap &gt;0.099) / Policy 3 (Blanket Cap).</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Predictor</th>
+                  <th scope="col">Calibration Method</th>
+                  <th scope="col">PP3 Mod / Str</th>
+                  <th scope="col">BP4 Sup / Mod</th>
+                  <th scope="col">BM P/B</th>
+                  <th scope="col">BP4 Path Sup/Mod</th>
+                  <th scope="col">VUS PP3 Mod+</th>
+                  <th scope="col">AC=0 &le;&minus;1 (P1/P2/P3)</th>
+                  <th scope="col">Disjoint Func (H4 &middot; M4)</th>
+                </tr>
+              </thead>
+              <tbody id="t3-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 3D Homodimer Structure Viewer -->
+      <section role="tabpanel" id="panel-structure" aria-labelledby="tab-structure" hidden>
+        <div class="panel-inner">
+          <h2>Interactive 3D Cytoplasmic Dynein-1 Homodimer Viewer (2 &times; 4,646 aa)</h2>
+          <p class="section-intro">
+            Switch between the autoinhibited <strong>OFF-Phi particle</strong> and the adaptor-activated <strong>ON-DDA-LIS1 transport complex</strong> (C&alpha; homodimer coordinates). Chain A is colored by the six <em>DYNC1H1</em> domains; Chain B is rendered in translucent slate; the selected residue is highlighted in red spheres on both heavy chains.
+          </p>
+
+          <div id="domain-bar" class="domain-bar" aria-hidden="true"></div>
+          <div id="domain-legend" class="domain-legend"></div>
+
+          <div class="viewer-toolbar">
+            <label class="field">
+              <span>Conformational State</span>
+              <select id="mol-state">
+                <option value="off">Autoinhibited OFF-Phi Particle (9,292 aa CA)</option>
+                <option value="on">Activated ON-DDA-LIS1 Transport State (9,292 aa CA)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Highlight Codon (1–4,646)</span>
+              <input type="number" id="mol-resnum" min="1" max="4646" value="306" style="inline-size:135px;">
+            </label>
+            <button type="button" id="mol-focus-btn" class="btn btn-primary">Focus Residue</button>
+            <button type="button" id="mol-reset-btn" class="btn btn-secondary">Reset Full Homodimer</button>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Landmark Sites:</span>
+            <button type="button" class="chip" data-mol-site="306" data-mol-c="c.917A>G">aa 306 (p.His306Arg Tail)</button>
+            <button type="button" class="chip" data-mol-site="1518" data-mol-c="c.4552G>A">aa 1518 (p.Glu1518Lys Linker)</button>
+            <button type="button" class="chip" data-mol-site="1962" data-mol-c="c.5884C>T">aa 1962 (p.Arg1962Cys AAA1)</button>
+            <button type="button" class="chip" data-mol-site="3384" data-mol-c="c.10151G>A">aa 3384 (p.Arg3384Gln Stalk/MTBD)</button>
+            <button type="button" class="chip" data-mol-site="4314" data-mol-c="c.12941A>G">aa 4314 (p.Asp4314Gly CTD)</button>
+          </div>
+
+          <div class="viewer-layout">
+            <div>
+              <div id="mol-canvas" class="mol-canvas" aria-label="Interactive 3Dmol dynein homodimer viewport"></div>
+              <p id="mol-status" class="mol-status">Select this tab to initialize the interactive 3D homodimer viewer.</p>
+            </div>
+            <aside class="metrics-sidebar">
+              <h3>Selected Residue Context</h3>
+              <dl id="mol-sidebar-list" class="metrics-list"></dl>
+              <p style="margin:0.75rem 0 0;font-size:0.78rem;color:var(--fg-muted)">
+                Display structures render full-length 9,292-AA C&alpha; homodimer scaffolds (OFF-Phi and ON-DDA built from 6F1T e/f + 9BMD A with 40&deg; modeled splay; GNM strain stored in B-factors). Variant scoring features are computed separately from native experimental cryo-EM contacts supplemented by C&alpha; scaffold coordinates across 3,706 of 4,646 residues (Supplemental Notes S4 and S7).
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LoF, Splicing & UCSC Hub -->
+      <section role="tabpanel" id="panel-lof" aria-labelledby="tab-lof" hidden>
+        <div class="panel-inner">
+          <h2>Canonical MANE Select LoF Evaluation, Full-Locus Splicing &amp; GRCh38 UCSC Hub</h2>
+          <p class="section-intro">
+            Dominant <em>DYNC1H1</em> disease operates predominantly via missense dominant-negative or altered-function mechanisms (ClinGen haploinsufficiency score 0) <button type="button" class="info-tip-btn" data-tip="hi0" aria-label="Explain ClinGen HI = 0">i</button>. Meanwhile, five-model SpliceAI (&ge;0.20) flags 4,889 putative splice-altering SNVs locus-wide (3,342 concordant with AlphaGenome Atlas &ge;0.15), paired AlphaGenome 2 evaluates 486 missense alleles and 89 GTEx eQTL SNVs across 17 RNA-seq tracks, and RT-PCR-positive exon-41 skipping at <code>c.8343+5G&gt;A</code> stays flat on both SpliceAI (0.0029) and AlphaGenome 2 (0.0088&ndash;0.0539% predicted aberrant share).
+          </p>
+
+          <div class="guide-cards-grid" style="margin-block-end:1.25rem;">
+            <article class="guide-card">
+              <span class="tag tag-amber">ClinGen HI = 0 &middot; Table S13</span>
+              <h3>112 Distinct MANE gnomAD LoF vs. 15 ClinVar PTVs</h3>
+              <p>Filtering gnomAD v4.1 exomes + genomes to MANE Select <code>ENST00000360184</code> yields 112 distinct PASS HC-LOFTEE variants (166 allele copies; 82 clean coding, 20 canonical &plusmn;1/2 splice, 10 edge cases; 0 homozygotes). Exon 3n phase (P = 0.171; disjoint 0.252) and Motor+Stalk share (50.0% vs. 66.7%, P = 0.278) overlap 15 ClinVar PTVs.</p>
+            </article>
+            <article class="guide-card">
+              <span class="tag tag-violet">Full-Locus Splicing &middot; Table S14</span>
+              <h3>4,889 SpliceAI &ge;0.20 Alerts (275,613 SNVs)</h3>
+              <p>Four mutually exclusive bins sum to 4,889: 918 canonical &plusmn;1/2, 1,335 deep intronic (&gt;20 bp), 1,171 internal exonic (&gt;3 bp), and 1,465 flanking, near-junction, or UTR. Across 903 intronic benchmark SNVs, SpliceAI &ge;0.20 detected 7/7 pathogenic (4 canonical, 3 flanking; AUROC 0.9994) and 19/896 benign alleles.</p>
+            </article>
+          </div>
+
+          <h3>Non-Missense Clinical Sentinels (LoF &amp; Splicing)</h3>
+          <div class="table-wrapper table-wrapper-auto">
+            <table class="data-table">
+              <caption>Verified canonical MANE Select (NM_001376.5) LoF edge cases, intronic splicing sentinels, and paired AlphaGenome 2 cis-splicing hits from Supplemental Tables S13, S14, and S18.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Variant</th>
+                  <th scope="col">GRCh38</th>
+                  <th scope="col">Class</th>
+                  <th scope="col">gnomAD AC / Hom</th>
+                  <th scope="col">Score / Verification</th>
+                  <th scope="col">ClinVar</th>
+                  <th scope="col">Clinical Takeaway</th>
+                </tr>
+              </thead>
+              <tbody id="sentinels-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-lg">GRCh38 / hg38 UCSC Genome Browser Track Hub &amp; Citation</h3>
+          <div class="hub-url-box">
+            <label class="hub-url-label" for="hub-url-input">UCSC Track Hub Manifest URL (<code>hub.txt</code>, ready for GitHub Pages hosting):</label>
+            <div class="hub-url-row">
+              <input id="hub-url-input" type="text" readonly value="https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/hub.txt">
+              <button type="button" id="btn-copy-hub" class="btn btn-primary">Copy Hub URL</button>
+              <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&amp;hubUrl=https://drscirak-cloud.github.io/dync1h1-ucsc-trackhub-2026/hub.txt&amp;position=chr14:101964573-102056443">Launch UCSC Browser</a>
+            </div>
+            <span id="copy-feedback" class="copy-feedback" aria-live="polite"></span>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="guide-card">
+              <h3>How to Cite</h3>
+              <p>
+                Cirak S. <em>Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in DYNC1H1.</em> Manuscript prepared for <em>Human Genetics and Genomics Advances</em> (<em>HGG Advances</em>; pre-final v9.4.21, December 2026). Zenodo DOI: <code>10.5281/zenodo.25698090</code>. ORCID: <code>0009-0001-1011-2618</code>. Correspondence: <code>sebahattin.cirak@uni-ulm.de</code>.
+              </p>
+            </article>
+            <article class="guide-card">
+              <h3>Separated Licensing Scope</h3>
+              <p>
+                Article text, documentation, pure codon-level tracks, and author-derived summary tables (Tables 1–2, S1–S4, S6–S9, S12–S17 including S15A–S15B, S19, and S20) carry <strong>CC-BY-4.0</strong> licensing. Upstream per-variant scores (Tables S5, S10, S11, S18; AlphaMissense, REVEL, BayesDel, MPC, ESM1b, SpliceAI, ClinVar, gnomAD; variant-level BED/JSON files) remain subject to original source licenses; AlphaGenome 2 outputs follow non-commercial research terms. Author-written code and the external review archive carry <strong>CC-BY-NC-4.0</strong>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Guide & Glossary -->
+      <section role="tabpanel" id="panel-guide" aria-labelledby="tab-guide" hidden>
+        <div class="panel-inner">
+          <h2>Clinician, Geneticist &amp; Scientist Guides</h2>
+          <p class="section-intro">
+            Use the companion standalone pages for full clinical walkthroughs, three real-variant case studies, a searchable A–Z glossary, and complete statistical and biophysical methodology.
+          </p>
+          <div class="two-col-grid">
+            <article class="guide-card">
+              <span class="tag tag-teal">For Clinicians &amp; Clinical Geneticists</span>
+              <h3>Clinician Guide &amp; Searchable A–Z Glossary</h3>
+              <p>Plain-language explanation of calibrator divergence, Policy 1 vs. Policy 2 BP4 point-balance rules, three clinical walkthrough cases (<code>p.Arg1962Cys</code>, <code>p.His306Arg</code>, <code>c.8343+5G&gt;A</code>), usefulness vs. boundaries, and instant glossary filter.</p>
+              <p><a class="btn btn-primary" href="clinical-guide.html">Open Clinician Guide &amp; Glossary</a></p>
+            </article>
+            <article class="guide-card">
+              <span class="tag tag-violet">For Bioinformaticians &amp; Structural Biologists</span>
+              <h3>Scientific Theory, Calibration &amp; Biophysics Guide</h3>
+              <p>Full derivation of continuous Tavtigian odds, 1,000,000-resample AC = 0 Haldane bounds, native dynein structural scoring with 31-codon LOCO and four-model ensemble stacking, controlled Table S16 ablations, and yeast coordinate-source confounding.</p>
+              <p><a class="btn btn-secondary" href="science-guide.html">Open Scientific Theory Guide</a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- Clinical & Scientific Collaboration Invitation -->
+    <section id="collaboration" class="collab-section" aria-labelledby="collab-heading">
+      <span class="tag tag-teal">Open Academic &amp; Clinical Collaboration</span>
+      <h2 id="collab-heading">Scientific &amp; Clinical Collaboration on Uncertain <em>DYNC1H1</em> Variants (VUS)</h2>
+      <p class="section-intro">
+        Clinicians, clinical geneticists, diagnostic laboratories, and basic or translational researchers evaluating unresolved, novel, or phenotypically discordant <em>DYNC1H1</em> variants are warmly invited to reach out for collaborative evaluation.
+      </p>
+      <div class="collab-grid">
+        <div>
+          <ul class="collab-list">
+            <li><strong>Uncertain &amp; Novel Variant Assessment:</strong> Collaborative review of unresolved missense VUS, conflicting ClinVar entries, uncataloged coding or splice-region alleles, and atypical SMALED1/CMT2O or cortical malformation presentations.</li>
+            <li><strong>Two-State 3D Homodimer &amp; Splicing Evaluation:</strong> Mapping novel or candidate partner-interface substitutions onto the OFF-Phi and ON-DDA-LIS1 homodimer structures and prioritizing cryptic-splicing or reading-frame candidates (such as Exon 6 tail deletions or donor-loss alleles).</li>
+            <li><strong>Segregation, Standardized Brain MRI &amp; Functional Validation:</strong> Joint genotype-phenotype correlation with standardized neuroimaging, family cosegregation, targeted RT-PCR or minigene assays, and prospective external validation of gene-level calibration and integrative models.</li>
+          </ul>
+          <div class="collab-privacy" role="note" aria-label="Privacy and de-identification notice">
+            <strong>De-Identified Research Inquiries Only (Data Protection):</strong>
+            Please share strictly pseudonymized variant and phenotype summaries (for example HGVS <code>NM_001376.5</code> c./p. nomenclature, inheritance pattern, broad neuromuscular/MRI category, and whether RNA or functional material is available). Do <strong>not</strong> send patient names, dates of birth, medical record numbers, or identifiable clinical documents via unencrypted email. Appropriate institutional ethics and data-sharing agreements are established before any formal collaborative exchange.
+          </div>
+        </div>
+        <aside class="collab-contact" aria-label="Collaboration contact details">
+          <h3>Contact for Collaboration</h3>
+          <p>
+            <strong>Univ.-Prof. Dr. med. Sebahattin Cirak</strong><br>
+            Head, Division of Neuropediatrics, Metabolics and Social Pediatrics<br>
+            Department of Pediatrics and Adolescent Medicine<br>
+            Ulm University Medical Center, Ulm University<br>
+            Frauensteige 10, 89075 Ulm, Germany<br>
+            German Center for Child and Adolescent Health (DZKJ), Partner Site Ulm
+          </p>
+          <p>
+            <strong>Email:</strong> <a href="mailto:sebahattin.cirak@uni-ulm.de"><code>sebahattin.cirak@uni-ulm.de</code></a><br>
+            <strong>Tel.:</strong> <code>+49 731 500-57025</code><br>
+            <strong>ORCID:</strong> <a target="_blank" rel="noopener" href="https://orcid.org/0009-0001-1011-2618"><code>0009-0001-1011-2618</code></a>
+          </p>
+          <div class="collab-actions">
+            <a class="btn btn-primary" href="mailto:sebahattin.cirak@uni-ulm.de?subject=DYNC1H1%20Collaboration%20Inquiry%20(De-Identified%20Variant)&amp;body=Dear%20Prof.%20Cirak%2C%0A%0AI%20am%20reaching%20out%20regarding%20a%20scientific%20or%20clinical%20collaboration%20on%20a%20DYNC1H1%20variant%20(strictly%20de-identified%20summary%20only%2C%20no%20patient%20identifiers)%3A%0A%0A-%20Variant%20(NM_001376.5%20c.%20%2F%20p.)%3A%20%0A-%20Inheritance%20%2F%20Segregation%3A%20%0A-%20Clinical%20category%20(e.g.%20SMALED1%2C%20CMT2O%2C%20MCD%2C%20mixed)%3A%20%0A-%20Brain%20MRI%20status%20(normal%2C%20MCD%2C%20not%20performed)%3A%20%0A-%20RNA%20or%20functional%20validation%20interest%3A%20%0A%0ABest%20regards%2C%0A">
+              Email Collaboration Inquiry
+            </a>
+            <button type="button" id="btn-copy-email" class="btn btn-secondary">Copy Email</button>
+          </div>
+          <span id="copy-email-feedback" class="copy-feedback" aria-live="polite"></span>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Interactive Glossary Tooltip -->
+  <div id="floating-tooltip" class="floating-tooltip" role="dialog" aria-modal="false" aria-labelledby="tooltip-title" hidden>
+    <div class="floating-tooltip-head">
+      <span id="tooltip-title" class="floating-tooltip-title"></span>
+      <button type="button" id="tooltip-close" class="floating-tooltip-close" aria-label="Close explanation">&times;</button>
+    </div>
+    <p id="tooltip-body" class="floating-tooltip-body"></p>
+    <div class="floating-tooltip-foot">
+      <a id="tooltip-link" href="clinical-guide.html">Open full glossary entry &rarr;</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>DYNC1H1 Variant Calibration &amp; Integrative Structure Atlas (GRCh38 / NM_001376.5 / v9.4.21)</strong> &middot;
+      Sebahattin Cirak, MD (ORCID 0009-0001-1011-2618, <code>sebahattin.cirak@uni-ulm.de</code>) &middot;
+      Ulm University Medical Center &amp; German Center for Child and Adolescent Health (DZKJ) &middot;
+      Research Resource Only (Not a Diagnostic Device).
+    </div>
+  </footer>
+</body>
+</html>

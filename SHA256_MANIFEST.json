@@ -1,0 +1,183 @@
+{
+  "release": "v9.4.21_HumanGenomics_Frontend_UCSC_GitHub",
+  "generated_utc": "2026-12-28T11:01:36Z",
+  "file_count": 44,
+  "files": {
+    ".gitignore": {
+      "bytes": 72,
+      "sha256": "90ce9296e53a763535526dbec0d5f78e094b59a5d280762081df4a6c0eaf8b58"
+    },
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".zenodo.json": {
+      "bytes": 2379,
+      "sha256": "cfa9c80c61239e54037ad0ece1e254bc9707000c2a0ab4b7aed7efa4e35d8526"
+    },
+    "CITATION.cff": {
+      "bytes": 984,
+      "sha256": "b77fd0d7bb42aa49b26f0b0bec66016fd082b9e78d2df8380f6b019ff5108106"
+    },
+    "GRCh38/DYNC1H1_78Exons_Symmetry_and_55nt_NMD_GRCh38.bb": {
+      "bytes": 3528,
+      "sha256": "5ed0dc4de397e771af3f326479bfd4c2e79a48c39d27cf065fe9df7dd9c280b6"
+    },
+    "GRCh38/DYNC1H1_78Exons_Symmetry_and_55nt_NMD_GRCh38.bed": {
+      "bytes": 7096,
+      "sha256": "d548c29170c4c9c87086ceb97e479eb9d4934787431645dfff72e0932af941fe"
+    },
+    "GRCh38/DYNC1H1_GNM_Allosteric_Hinge_Strain_GRCh38.bw": {
+      "bytes": 34786,
+      "sha256": "70f8cf4fea37307a5610bf9fde7279c8970ee69e710e265d91c17622ebecb243"
+    },
+    "GRCh38/DYNC1H1_Harmonized_Locus_11833_GRCh38.bb": {
+      "bytes": 201008,
+      "sha256": "a9270c6c6fe58bcf66050de518eaa188f4d2cb7ba32a7a46d2cce081206b5dc3"
+    },
+    "GRCh38/DYNC1H1_Harmonized_Locus_11833_GRCh38.bed": {
+      "bytes": 1178149,
+      "sha256": "a8852fd50adb30f9a796f57aed605d5c4eb48e919033b4ff300328d1e95b2748"
+    },
+    "GRCh38/DYNC1H1_LOCO_CpG_Missense_Depletion_GRCh38.bw": {
+      "bytes": 34279,
+      "sha256": "98948d6ae2d7e0c8342015f7fe4ff8d6ac497a6bc5e69f9e832dbde95e1c5528"
+    },
+    "GRCh38/DYNC1H1_Missense_Integrative_4386_GRCh38.bb": {
+      "bytes": 121362,
+      "sha256": "29a6cd2b2575d242b8c71a52b2cb59c17e312ede44c370234d890fb76d564889"
+    },
+    "GRCh38/DYNC1H1_Missense_Integrative_4386_GRCh38.bed": {
+      "bytes": 570427,
+      "sha256": "dee2bb41fd78be2bccfe27c806b5e3b34fd768eae7d7a88e4e0df0fa5add17f0"
+    },
+    "GRCh38/DYNC1H1_Native_3D_Structural_Score_GRCh38.bw": {
+      "bytes": 35349,
+      "sha256": "87e59fc03c207e01bc506c844ebcd83390bf079e6befb299184f60e9d917105c"
+    },
+    "GRCh38/DYNC1H1_TrackHub_Doc.html": {
+      "bytes": 5689,
+      "sha256": "dca5716714d852b1fcae24834745c1094e65f3fcfd5032ecaf045288cf1cf976"
+    },
+    "GRCh38/trackDb.txt": {
+      "bytes": 1911,
+      "sha256": "bb817bc42201d3b5216e727c05c5de9ec22862f1bb9dceff6b6fff86cad8a6b0"
+    },
+    "LICENSE": {
+      "bytes": 2937,
+      "sha256": "20974f145080b6331cba8ca83f7129af0f4a3770567cffd88db04438367ee5e1"
+    },
+    "README.md": {
+      "bytes": 6463,
+      "sha256": "de53d399d07baa153377a75a07a2d6aacbff161ddd89dbc65db85feb6f865eef"
+    },
+    "analysis/README.md": {
+      "bytes": 2870,
+      "sha256": "a2150efe6bf0526dc47ec6bb4dae86cca51a13bd4180f2a1f7f006eaa74703f3"
+    },
+    "analysis/REPRODUCE.md": {
+      "bytes": 3021,
+      "sha256": "f71e7c91902dcb7356362196a892e1b37bc9016d56c00567e46ea8dbfecbaca0"
+    },
+    "analysis/compute_v9_0_1_sensitivities.py": {
+      "bytes": 29450,
+      "sha256": "29dce065e462ffffefaac417ade945873a9fd436e24d80af19854376db3af037"
+    },
+    "analysis/freeze_v8_gim_tables.py": {
+      "bytes": 97846,
+      "sha256": "d7a24bb9f6943060556053e4b45bbcb1270cd654dafdd0f73cded0f6994491be"
+    },
+    "analysis/requirements.txt": {
+      "bytes": 335,
+      "sha256": "0af8d9163b39b88d1191186c0a55413e5d0a714b387039a1043d8204a252afe1"
+    },
+    "analysis/run_v8_gim_analyses.py": {
+      "bytes": 200980,
+      "sha256": "9b0661dff31f3543f8e0d3d6408a023ac32f78c11f1b464783eb3963cb331dc0"
+    },
+    "analysis/run_v9_1_1_option_a_analyses.py": {
+      "bytes": 137015,
+      "sha256": "5a3a82b912ae3b4a97a891733c262713f347929c5f3cf639b4bb164dfac81f39"
+    },
+    "analysis/run_v9_2_alphagenome2_integration.py": {
+      "bytes": 88913,
+      "sha256": "14b09e4acadeede9261a29923a6375cdbea6b78f77c54bbd65fc8f9f0eb16608"
+    },
+    "analysis/run_v9_integrative_and_s16.py": {
+      "bytes": 46273,
+      "sha256": "909785f8a8fec3a0a2f803c925b1001a4a7a436d21ed52d88ebce2530b572e91"
+    },
+    "analysis/verify_v9_humgenomics_release.py": {
+      "bytes": 60109,
+      "sha256": "41341c4e8aca807cb49530c097872ef446b0f22f4d366136c1893fc4833bcfb0"
+    },
+    "clinical-guide.html": {
+      "bytes": 25720,
+      "sha256": "c11557092658794440ed8c2d469a1b1d3c194dd84185a592829a036abb871e36"
+    },
+    "description.html": {
+      "bytes": 5047,
+      "sha256": "75c15e40b1f770073acddbb898f817935819db299db6ac4bfd46058075efea0e"
+    },
+    "genomes.txt": {
+      "bytes": 76,
+      "sha256": "6250b8531ef146161691eae4c431306f583b62688b2e151658989384c31574fc"
+    },
+    "hub.txt": {
+      "bytes": 259,
+      "sha256": "d417835d06157ad3c0212c9571daea2184fa523fc87d49292045f63538017c60"
+    },
+    "index.html": {
+      "bytes": 37787,
+      "sha256": "85fd94987f4218ed9863909ae848f539698eab16b8b6c3e2071b110e13d26625"
+    },
+    "robots.txt": {
+      "bytes": 23,
+      "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95"
+    },
+    "science-guide.html": {
+      "bytes": 19106,
+      "sha256": "2e085fc4c92afb021ba8e9b3bc39028fbb29949c7a718ce942bd740f8db05875"
+    },
+    "sitemap.xml": {
+      "bytes": 402,
+      "sha256": "b614bdf7ddc75512e2290184bb2b144b62e67941eafdeedf5a91d0af6ccd6ca2"
+    },
+    "webapp/app.js": {
+      "bytes": 53658,
+      "sha256": "90bda2eb0bd2aba2765d1b56d1c11ceacdf299a5b9a5ded9bf10e859a7406be5"
+    },
+    "webapp/data/summary_v9.json": {
+      "bytes": 66333,
+      "sha256": "35cda3d5f816800b820160dd35ddbf0d4efa8fb454d577d744c9f70135063c8a"
+    },
+    "webapp/data/variants_4386.json": {
+      "bytes": 1813963,
+      "sha256": "7edcdd0be30b1168482b913dd0fcc14f8c86bc6a8ba7d015affeb57f796ed358"
+    },
+    "webapp/guides.js": {
+      "bytes": 1758,
+      "sha256": "f19cd060af2330c0e559dc078ab48b35e50571bdca8c2f133a60520ff0ecae4d"
+    },
+    "webapp/index.html": {
+      "bytes": 300,
+      "sha256": "19f7ab0d1f97f1355ec153e0a3905c6bf44454119391790bf0cd0a21970f3f9b"
+    },
+    "webapp/pdb/DYNC1H1_Homodimer_OFF_Phi_9292AA_CA.pdb": {
+      "bytes": 752868,
+      "sha256": "c64e6bfb7cefb6ac100db680e8c1ed24e038280ef473d0e4dda2162cbff64a26"
+    },
+    "webapp/pdb/DYNC1H1_Homodimer_ON_Active_DDA_9292AA_CA.pdb": {
+      "bytes": 752889,
+      "sha256": "c70edabeb546cedeaad37c40e6aa2115317f9bca617774a4f3f33cb9a127710e"
+    },
+    "webapp/preview.png": {
+      "bytes": 215130,
+      "sha256": "ed746834fba1669574b49fa6e3906fb5166e98d06ad935e790dce880cfd36dad"
+    },
+    "webapp/styles.css": {
+      "bytes": 23554,
+      "sha256": "3708ee9bf67318d14982acc5fc308fb9f24049227c6c8ba7145cfdee67344c8f"
+    }
+  }
+}

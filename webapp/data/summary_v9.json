@@ -1,0 +1,2184 @@
+{
+  "release": "v9.4.21_HumanGenomics",
+  "generated_utc": "2026-12-27T16:38:24Z",
+  "gene": "DYNC1H1",
+  "transcript": "NM_001376.5",
+  "ensembl": "ENST00000360184.10",
+  "uniprot": "Q14204",
+  "grch38": "chr14:101,964,573-102,056,443 (+1)",
+  "counts": {
+    "total_harmonized": 11833,
+    "all_missense": 4386,
+    "scored_missense": 4378,
+    "benchmark_1star": 360,
+    "benchmark_p": 141,
+    "benchmark_b": 219,
+    "spatial_groups": 86,
+    "two_star": 90,
+    "ac0_benchmark": 157,
+    "vus_conflicting_scored": 2085,
+    "vus_ac0": 1113,
+    "exact_vs_predictmd_am_5tier": 300,
+    "exact_vs_predictmd_revel_5tier": 56,
+    "calibrator_span_am_pp3_mod": 301,
+    "calibrator_span_revel_pp3_mod": 204,
+    "mcd_curated": 119,
+    "mcd_published_tables": 96,
+    "gnomad_mane_lof": 112,
+    "clinvar_ptv": 15,
+    "spliceai_ge_020": 4889,
+    "alphagenome_overlap": 3342,
+    "ag2_missense_evaluated": 486,
+    "ag2_cis_splicing_hits": 20,
+    "ag2_gtex_eqtl_pairs": 193
+  },
+  "integrative": {
+    "release_version": "v9.4.21_HumanGenomics",
+    "python": "3.14.7",
+    "versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "threadpoolctl": "3.8.0"
+    },
+    "master_sha256": "a377133fdf1457eaca4d48360532930a1c024cab242f00a9d2188bf9e4120334",
+    "unified_structural_feature": "score_track1a_pure3d_det",
+    "cold_run_determinism_max_abs_diff": 0.0,
+    "cold_run_determinism_all_4378_max_abs_diff": 0.0,
+    "stage0_vs_frozen_v4_max_abs_diff": 4.996003610813204e-16,
+    "n_all_missense": 4386,
+    "n_scored_missense": 4378,
+    "n_benchmark": 360,
+    "n_spatial_groups": 86,
+    "stacker_mean_weights": {
+      "intercept": 0.0097,
+      "logistic_1": 0.3015,
+      "logistic_2": 0.2843,
+      "stage1a_hgb": 0.286,
+      "stage1b_gam": 0.2945
+    },
+    "component_logloss_stage0_mean": 0.2241,
+    "component_logloss_stage1c_mean": 0.2003,
+    "component_logloss_wilcoxon_p": 0.0008935014739345894,
+    "p_His306Arg": {
+      "alphamissense": 0.3257,
+      "revel": 0.381,
+      "stage0": 0.2737,
+      "stage1c": 0.4305,
+      "pure3d_det": 0.2107,
+      "pure3d_oof": 0.8307,
+      "clean_partner_oof": 0.9915,
+      "legacy_v32_pure3d_oof_reference": 0.8123,
+      "s6_dda_transport_3d": 0.2527,
+      "compact_3d_cons_loco": 0.75,
+      "compact_3d": 0.75
+    },
+    "unlabeled_vus_homozygotes": {
+      "n": 8,
+      "stage1c_ge_0p50": 0,
+      "stage0_ge_0p50": 0
+    },
+    "hoang_matched_n": 13,
+    "hoang_stage1c_ge_0p50": 12,
+    "temporal_holdout_2022_to_2023": {
+      "n_train": 211,
+      "n_test": 20,
+      "n_test_pos": 7,
+      "stage0_auroc": 0.989,
+      "stage1c_auroc": 0.978,
+      "alphamissense_auroc": 0.978
+    },
+    "historical_d_track1a_sensitivity": {
+      "feature": "d_track1a_pure3d_det",
+      "spearman_vs_native_score_track1a": 0.8648,
+      "stage1c_all_auroc": 0.9871,
+      "stage1c_ac0_auroc": 0.9758,
+      "stage1c_all_logloss": 0.1447
+    },
+    "his306_pure3d_oof": 0.8307,
+    "his306_clean_partner_oof": 0.9915,
+    "spatial_3d_union_50group_ensemble_auroc": 0.9869,
+    "joint_19group_ensemble_auroc": 0.9875
+  },
+  "alphagenome2": {
+    "version": "v9.4.0_Stage60",
+    "stage52_baseline_max_abs_err": 0.0,
+    "ag2_screening_audit": {
+      "n_coding_missense_total": 486,
+      "n_coding_missense_aberrant_junction_scanned": 90,
+      "n_coding_missense_canonical_flanking_only": 396,
+      "n_407_clinical_ref_aberrant_junction_scanned": 11,
+      "n_407_clinical_ref_canonical_flanking_only": 396,
+      "splice81_selection_rule": "58 unresolved ClinVar missense alleles with SpliceAI >= 0.20 plus 23 below 0.20 selected by AlphaGenome Atlas fi_MERGED_SPLICING (0.1554 to 0.5169)",
+      "d_med_raw_prefilter_threshold": 0.5,
+      "p_Arg3659Gly_prefilter_exclusion": {
+        "hgvs_c": "NM_001376.5:c.10975A>G",
+        "hgvs_p": "p.Arg3659Gly",
+        "exon": 58,
+        "spliceai_max": 0.0006,
+        "fi_merged_splicing": 0.1554,
+        "event_class": "Exon_skip(E58..E58:147nt,3n=True)",
+        "delta_nt": -147,
+        "in_frame_aa_lost": 49,
+        "d_med_raw": 0.2564,
+        "top_exon_rel_pct_med": -9.49,
+        "n_tracks": 17,
+        "aberrant_share_median_pct": 0.35,
+        "aberrant_share_max_pct": 1.29,
+        "comparison_included_p_Gly3736Arg_median_pct": 0.3
+      },
+      "software_metadata": {
+        "package": "alphagenome==2.1.0",
+        "model_version": "ALL_FOLDS",
+        "pseudocount": 0.001,
+        "imputed_tracks_excluded": true
+      }
+    },
+    "inventory": {
+      "n_407_clinical_ref_missense": 407,
+      "n_splice81_unresolved_missense": 81,
+      "n_overlap_407_splice81": 2,
+      "n_distinct_missense_evaluated": 486,
+      "n_gtex_matched_pairs": 193,
+      "n_gtex_matched_snvs": 89,
+      "n_distinct_snvs_total": 577,
+      "n_407_paired_outputs": 4884,
+      "n_407_rna_tracks": 6919,
+      "n_splice81_cis_hits": 19,
+      "n_splice81_inframe": 5,
+      "n_splice81_frameshift": 14,
+      "n_splice81_frameshift_spliceai_ge_020": 7,
+      "n_splice81_frameshift_spliceai_lt_020": 7,
+      "n_splice81_minor_usage_ge_5pp": 13,
+      "n_splice81_near_null_usage_lt_5pp": 49
+    },
+    "donor_loss_nonhit_outliers": [
+      {
+        "hgvs_c": "NM_001376.5:c.4541A>G",
+        "hgvs_p": "p.Lys1514Arg",
+        "exon": 21,
+        "source_cohort": "UnresolvedSplice81",
+        "clinvar_clinsig": "Uncertain significance",
+        "gnomad_ac": 0,
+        "alphamissense": 0.1025,
+        "spliceai_max": 0.7159,
+        "max_abs_usage_pp": 39.605,
+        "max_abs_site_pp": 25.6936,
+        "canonical_junction": "E21-E22",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": -20.78,
+        "canonical_junction_min_pct_change": -37.47,
+        "canonical_junction_max_pct_change": -5.73,
+        "scan_scope_note": "splice81 17-track canonical E21-E22"
+      },
+      {
+        "hgvs_c": "NM_001376.5:c.8507G>A",
+        "hgvs_p": "p.Arg2836Lys",
+        "exon": 42,
+        "source_cohort": "UnresolvedSplice81",
+        "clinvar_clinsig": "Uncertain significance",
+        "gnomad_ac": 0,
+        "alphamissense": 0.9804,
+        "spliceai_max": 0.099,
+        "max_abs_usage_pp": 18.5649,
+        "max_abs_site_pp": 7.0457,
+        "canonical_junction": "E42-E43",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": -14.63,
+        "canonical_junction_min_pct_change": -27.81,
+        "canonical_junction_max_pct_change": -5.09,
+        "scan_scope_note": "splice81 17-track canonical E42-E43"
+      },
+      {
+        "hgvs_c": "NM_001376.5:c.13915G>T",
+        "hgvs_p": "p.Gly4639Cys",
+        "exon": 78,
+        "source_cohort": "UnresolvedSplice81",
+        "clinvar_clinsig": "Uncertain significance",
+        "gnomad_ac": 1,
+        "alphamissense": 0.9833,
+        "spliceai_max": 0.9583,
+        "max_abs_usage_pp": 13.0308,
+        "max_abs_site_pp": 20.306,
+        "canonical_junction": "E77-E78",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": 0.19,
+        "canonical_junction_min_pct_change": -0.71,
+        "canonical_junction_max_pct_change": 1.85,
+        "scan_scope_note": "splice81 17-track canonical E77-E78"
+      },
+      {
+        "hgvs_c": "NM_001376.5:c.10751A>G",
+        "hgvs_p": "p.Asn3584Ser",
+        "exon": 56,
+        "source_cohort": "UnresolvedSplice81",
+        "clinvar_clinsig": "Conflicting classifications of pathogenicity",
+        "gnomad_ac": 33,
+        "alphamissense": 0.095,
+        "spliceai_max": 0.7925,
+        "max_abs_usage_pp": 10.2973,
+        "max_abs_site_pp": 2.6266,
+        "canonical_junction": "E56-E57",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": -12.67,
+        "canonical_junction_min_pct_change": -21.62,
+        "canonical_junction_max_pct_change": -8.68,
+        "scan_scope_note": "splice81 17-track canonical E56-E57"
+      },
+      {
+        "hgvs_c": "NM_001376.5:c.1777G>T",
+        "hgvs_p": "p.Val593Phe",
+        "exon": 8,
+        "source_cohort": "ClinVar360",
+        "clinvar_clinsig": "Likely pathogenic",
+        "gnomad_ac": 0,
+        "alphamissense": 0.8685,
+        "spliceai_max": 0.0197,
+        "max_abs_usage_pp": 10.0568,
+        "max_abs_site_pp": 17.6552,
+        "canonical_junction": "E8-E9",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": -0.3,
+        "canonical_junction_min_pct_change": -0.88,
+        "canonical_junction_max_pct_change": 1.4,
+        "scan_scope_note": "407-run canonical flanking only (in med -0.21%, out med -0.30%; novel junctions not scanned)"
+      },
+      {
+        "hgvs_c": "NM_001376.5:c.12214G>T",
+        "hgvs_p": "p.Gly4072Cys",
+        "exon": 66,
+        "source_cohort": "ClinVar360",
+        "clinvar_clinsig": "Likely pathogenic",
+        "gnomad_ac": 0,
+        "alphamissense": 0.9976,
+        "spliceai_max": 0.0067,
+        "max_abs_usage_pp": 10.0148,
+        "max_abs_site_pp": 2.0002,
+        "canonical_junction": "E66-E67",
+        "n_tracks": 17,
+        "canonical_junction_median_pct_change": 3.24,
+        "canonical_junction_min_pct_change": -0.26,
+        "canonical_junction_max_pct_change": 6.42,
+        "scan_scope_note": "407-run canonical flanking only (in med -0.71%, out med 3.24%; novel junctions not scanned)"
+      }
+    ],
+    "specificity_audit": {
+      "p_Thr2745Lys_vs_Pro": {
+        "p_Thr2745Pro": {
+          "hgvs_c": "NM_001376.5:c.8233A>C",
+          "spliceai": 0.1435,
+          "max_abs_usage_pp": 64.5976,
+          "splicing_class": "Frameshift (non-3n)"
+        },
+        "p_Thr2745Lys": {
+          "hgvs_c": "NM_001376.5:c.8234C>A",
+          "spliceai": 0.0295,
+          "max_abs_usage_pp": 2.0047,
+          "splicing_class": "No catalogued aberrant junction"
+        }
+      },
+      "population_observed_inframe_counterexamples": [
+        {
+          "hgvs_p": "p.Ala3953Val",
+          "hgvs_c": "NM_001376.5:c.11858C>T",
+          "gnomad_ac": 8,
+          "clinvar_status": "Conflicting classifications of pathogenicity (0-star)",
+          "alphamissense": 0.1109,
+          "aberrant_fraction_median_pct": 44.5
+        },
+        {
+          "hgvs_p": "p.Val3935Met",
+          "hgvs_c": "NM_001376.5:c.11803G>A",
+          "gnomad_ac": 5,
+          "clinvar_status": "Conflicting classifications of pathogenicity (0-star)",
+          "alphamissense": 0.1543,
+          "aberrant_fraction_median_pct": 43.9
+        }
+      ],
+      "p_Ala356Val_protein_scores": {
+        "hgvs_c": "NM_001376.5:c.1067C>T",
+        "gnomad_ac": 1,
+        "alphamissense": 0.9608,
+        "revel": 0.415,
+        "gtex_aberrant_range_pct": "0.8-2.8",
+        "encode_aberrant_range_pct": "1.4-16.2"
+      },
+      "n_all486_nonhit_usage_ge_10pp": 6,
+      "n_s81_nonhit_usage_ge_10pp": 4
+    },
+    "clinvar360_stage52": {
+      "primary_all3": {
+        "n": 360,
+        "P": 141,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 47,
+        "ll_wilcoxon_p": 0.703143346027434,
+        "br_group_wins": 43,
+        "br_wilcoxon_p": 0.9570746216932282,
+        "newly_concordant_pairs": 53,
+        "newly_discordant_pairs": 25,
+        "AUROC": {
+          "base": 0.9881796690307328,
+          "ext": 0.9890864341461836,
+          "delta": 0.0009067651154507361,
+          "ci95_lo": -0.0008231704250949712,
+          "ci95_hi": 0.0035372514193522963
+        },
+        "AP": {
+          "base": 0.9834927762705108,
+          "ext": 0.9844026243527045,
+          "delta": 0.0009098480821937427,
+          "ci95_lo": -0.0010192159787304257,
+          "ci95_hi": 0.0035804265065897778
+        },
+        "LogLoss": {
+          "base": 0.14217184358696955,
+          "ext": 0.1394399443909369,
+          "delta": -0.0027318991960326444,
+          "ci95_lo": -0.01038327275688484,
+          "ci95_hi": 0.002996619597078296
+        },
+        "Brier": {
+          "base": 0.041049779503157906,
+          "ext": 0.04069263204993481,
+          "delta": -0.0003571474532230931,
+          "ci95_lo": -0.0021795285359156803,
+          "ci95_hi": 0.001281896193443343
+        }
+      },
+      "ablation_rna_only": {
+        "n": 360,
+        "P": 141,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 46,
+        "ll_wilcoxon_p": 0.715964988640591,
+        "br_group_wins": 43,
+        "br_wilcoxon_p": 0.9399323046966098,
+        "newly_concordant_pairs": 46,
+        "newly_discordant_pairs": 29,
+        "AUROC": {
+          "base": 0.9881796690307328,
+          "ext": 0.9887302049936851,
+          "delta": 0.0005505359629522921,
+          "ci95_lo": -0.0009896472712454057,
+          "ci95_hi": 0.0025513698370737596
+        },
+        "LogLoss": {
+          "base": 0.14217184358696955,
+          "ext": 0.13935068432908768,
+          "delta": -0.0028211592578818723,
+          "ci95_lo": -0.008848342277591322,
+          "ci95_hi": 0.0018259738632427044
+        }
+      },
+      "ablation_usage_only": {
+        "n": 360,
+        "P": 141,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 51,
+        "ll_wilcoxon_p": 0.0893727459519326,
+        "br_group_wins": 50,
+        "br_wilcoxon_p": 0.2205540724687226,
+        "newly_concordant_pairs": 41,
+        "newly_discordant_pairs": 14,
+        "AUROC": {
+          "base": 0.9881796690307328,
+          "ext": 0.9890540496777745,
+          "delta": 0.0008743806470417059,
+          "ci95_lo": -0.00028589789285120016,
+          "ci95_hi": 0.002687503745170011
+        },
+        "LogLoss": {
+          "base": 0.14217184358696955,
+          "ext": 0.14019687653664106,
+          "delta": -0.0019749670503284855,
+          "ci95_lo": -0.006905447672365983,
+          "ci95_hi": 0.002218624346139937
+        }
+      },
+      "stage0_all3": {
+        "n": 360,
+        "P": 141,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 44,
+        "ll_wilcoxon_p": 0.9673700600649553,
+        "br_group_wins": 41,
+        "br_wilcoxon_p": 0.539476666442056,
+        "newly_concordant_pairs": 91,
+        "newly_discordant_pairs": 68,
+        "AUROC": {
+          "base": 0.9845202241005213,
+          "ext": 0.9852650668739273,
+          "delta": 0.0007448427734060292,
+          "ci95_lo": -0.0020148165783073213,
+          "ci95_hi": 0.004498860339794641
+        },
+        "LogLoss": {
+          "base": 0.16676131954039713,
+          "ext": 0.16327670323675894,
+          "delta": -0.003484616303638194,
+          "ci95_lo": -0.017752190429342295,
+          "ci95_hi": 0.007065303098658345
+        }
+      },
+      "subset_ac0": {
+        "n": 157,
+        "P": 136,
+        "B": 21,
+        "groups": 60,
+        "valid_resamples": 20000,
+        "ll_group_wins": 29,
+        "ll_wilcoxon_p": 0.9706380833283096,
+        "br_group_wins": 28,
+        "br_wilcoxon_p": 0.6855597181184911,
+        "newly_concordant_pairs": 7,
+        "newly_discordant_pairs": 5,
+        "AUROC": {
+          "base": 0.9772408963585435,
+          "ext": 0.9779411764705882,
+          "delta": 0.0007002801120447044,
+          "ci95_lo": -0.0035660272580653797,
+          "ci95_hi": 0.005390887494341263
+        },
+        "LogLoss": {
+          "base": 0.18800643880009216,
+          "ext": 0.1801850338126488,
+          "delta": -0.007821404987443353,
+          "ci95_lo": -0.02467947033086059,
+          "ci95_hi": 0.0033521622651631468
+        }
+      },
+      "subset_2star": {
+        "n": 90,
+        "P": 37,
+        "B": 53,
+        "groups": 45,
+        "valid_resamples": 20000,
+        "ll_group_wins": 24,
+        "ll_wilcoxon_p": 1.0,
+        "br_group_wins": 22,
+        "br_wilcoxon_p": 0.5990813209700718,
+        "newly_concordant_pairs": 0,
+        "newly_discordant_pairs": 0,
+        "AUROC": {
+          "base": 0.998470168281489,
+          "ext": 0.998470168281489,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "LogLoss": {
+          "base": 0.0643828748453917,
+          "ext": 0.06422453516025618,
+          "delta": -0.00015833968513551122,
+          "ci95_lo": -0.0038759587370575262,
+          "ci95_hi": 0.00330974118314772
+        }
+      },
+      "refit_no_met466val": {
+        "n": 359,
+        "P": 140,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 38,
+        "ll_wilcoxon_p": 0.27502204917791095,
+        "br_group_wins": 36,
+        "br_wilcoxon_p": 0.20940685168083817,
+        "newly_concordant_pairs": 22,
+        "newly_discordant_pairs": 19,
+        "AUROC": {
+          "base": 0.9886823222439661,
+          "ext": 0.9887801696020875,
+          "delta": 9.784735812135015e-05,
+          "ci95_lo": -0.0007595827276979827,
+          "ci95_hi": 0.0010585467535013154
+        },
+        "LogLoss": {
+          "base": 0.13610630985451866,
+          "ext": 0.13733408693924148,
+          "delta": 0.0012277770847228253,
+          "ci95_lo": -0.0012868455587885944,
+          "ci95_hi": 0.003681509086073772
+        }
+      },
+      "refit_no_6pilot": {
+        "n": 354,
+        "P": 135,
+        "B": 219,
+        "groups": 86,
+        "valid_resamples": 20000,
+        "ll_group_wins": 39,
+        "ll_wilcoxon_p": 0.34019586408000835,
+        "br_group_wins": 39,
+        "br_wilcoxon_p": 0.31884300787935704,
+        "newly_concordant_pairs": 13,
+        "newly_discordant_pairs": 17,
+        "AUROC": {
+          "base": 0.9895484525621512,
+          "ext": 0.9894131574496872,
+          "delta": -0.00013529511246401782,
+          "ci95_lo": -0.0008607104197306314,
+          "ci95_hi": 0.000545242898523928
+        },
+        "LogLoss": {
+          "base": 0.13350195954989777,
+          "ext": 0.13520522167073123,
+          "delta": 0.0017032621208334653,
+          "ci95_lo": -0.0009518164926306842,
+          "ci95_hi": 0.004374414952041728
+        }
+      },
+      "met466val_oof_base": 0.02611794065377539,
+      "met466val_oof_ext": 0.06865353937926308,
+      "met466val_newly_concordant_pairs": 28
+    },
+    "mcd96_50rep": {
+      "full_ag5_unclipped": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": false,
+        "repeats_improved_AUROC": 0,
+        "repeats_improved_Brier": 0,
+        "repeats_improved_LogLoss": 0,
+        "AUROC": {
+          "base": 0.8098113207547171,
+          "ext": 0.7800087757788503,
+          "delta": -0.029802544975866763,
+          "ci95_lo": -0.07662698252688172,
+          "ci95_hi": 0.003209928006110542
+        },
+        "Brier": {
+          "base": 0.17606185953652595,
+          "ext": 0.19583233678827253,
+          "delta": 0.019770477251746577,
+          "ci95_lo": 0.0013995916204605757,
+          "ci95_hi": 0.043794294448698055
+        },
+        "LogLoss": {
+          "base": 0.5281302619181368,
+          "ext": 0.5790820170618116,
+          "delta": 0.05095175514367478,
+          "ci95_lo": -0.0014614782852210265,
+          "ci95_hi": 0.1192856429067233
+        }
+      },
+      "full_ag5_clipped": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": true,
+        "repeats_improved_AUROC": 0,
+        "repeats_improved_Brier": 0,
+        "repeats_improved_LogLoss": 0,
+        "AUROC": {
+          "base": 0.8095041684949539,
+          "ext": 0.7793242650285213,
+          "delta": -0.030179903466432623,
+          "ci95_lo": -0.07692266917293236,
+          "ci95_hi": 0.0016987259665496022
+        },
+        "Brier": {
+          "base": 0.17624405767404888,
+          "ext": 0.19562232486931994,
+          "delta": 0.019378267195271054,
+          "ci95_lo": 0.0015471737183775137,
+          "ci95_hi": 0.043297618450290544
+        },
+        "LogLoss": {
+          "base": 0.5286645412300696,
+          "ext": 0.5794947848880114,
+          "delta": 0.050830243657941865,
+          "ci95_lo": 0.00034456416427082844,
+          "ci95_hi": 0.11791232771904776
+        }
+      },
+      "full_ag3_nocontr": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": false,
+        "repeats_improved_AUROC": 6,
+        "repeats_improved_Brier": 0,
+        "repeats_improved_LogLoss": 3,
+        "AUROC": {
+          "base": 0.8098113207547171,
+          "ext": 0.7937340939008337,
+          "delta": -0.016077226853883353,
+          "ci95_lo": -0.047735763267739977,
+          "ci95_hi": 0.00815832040843471
+        },
+        "Brier": {
+          "base": 0.17606185953652595,
+          "ext": 0.18734021171070267,
+          "delta": 0.01127835217417672,
+          "ci95_lo": -0.0027993034711460882,
+          "ci95_hi": 0.027152920863380045
+        },
+        "LogLoss": {
+          "base": 0.5281302619181368,
+          "ext": 0.5537142100828757,
+          "delta": 0.025583948164738857,
+          "ci95_lo": -0.010703757251510945,
+          "ci95_hi": 0.06777023260230539
+        }
+      },
+      "full_ag_rna": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": false,
+        "repeats_improved_AUROC": 0,
+        "repeats_improved_Brier": 0,
+        "repeats_improved_LogLoss": 1,
+        "AUROC": {
+          "base": 0.8098113207547171,
+          "ext": 0.7826678367705133,
+          "delta": -0.027143483984203742,
+          "ci95_lo": -0.06901823406478581,
+          "ci95_hi": 0.0009798179499072297
+        },
+        "Brier": {
+          "base": 0.17606185953652595,
+          "ext": 0.1945966203950443,
+          "delta": 0.01853476085851835,
+          "ci95_lo": 0.0020322853138236346,
+          "ci95_hi": 0.03953737480461848
+        },
+        "LogLoss": {
+          "base": 0.5281302619181368,
+          "ext": 0.5741587899676276,
+          "delta": 0.04602852804949076,
+          "ci95_lo": 0.003967160682717628,
+          "ci95_hi": 0.1020547830889765
+        }
+      },
+      "full_ag_use": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": false,
+        "repeats_improved_AUROC": 15,
+        "repeats_improved_Brier": 18,
+        "repeats_improved_LogLoss": 22,
+        "AUROC": {
+          "base": 0.8098113207547171,
+          "ext": 0.8042387011847301,
+          "delta": -0.005572619569987003,
+          "ci95_lo": -0.025132944065757834,
+          "ci95_hi": 0.012253845620842588
+        },
+        "Brier": {
+          "base": 0.17606185953652595,
+          "ext": 0.17781926976680493,
+          "delta": 0.0017574102302789774,
+          "ci95_lo": -0.00599784603928944,
+          "ci95_hi": 0.009693775657828543
+        },
+        "LogLoss": {
+          "base": 0.5281302619181368,
+          "ext": 0.5314562113654996,
+          "delta": 0.0033259494473627527,
+          "ci95_lo": -0.020129927094843226,
+          "ci95_hi": 0.028162174814596746
+        }
+      },
+      "struct_ag5": {
+        "n": 96,
+        "groups": 59,
+        "MCD": 53,
+        "clipped": false,
+        "repeats_improved_AUROC": 0,
+        "repeats_improved_Brier": 0,
+        "repeats_improved_LogLoss": 0,
+        "AUROC": {
+          "base": 0.8056867046950417,
+          "ext": 0.7661079420798598,
+          "delta": -0.039578762615181895,
+          "ci95_lo": -0.09762047094993209,
+          "ci95_hi": 0.0043802406330749385
+        },
+        "Brier": {
+          "base": 0.1786269916078246,
+          "ext": 0.19796486442729044,
+          "delta": 0.019337872819465834,
+          "ci95_lo": -0.00186343095939595,
+          "ci95_hi": 0.04609135255200178
+        },
+        "LogLoss": {
+          "base": 0.5394755641459451,
+          "ext": 0.5858766871663832,
+          "delta": 0.046401123020438084,
+          "ci95_lo": -0.010756130662323586,
+          "ci95_hi": 0.12171336640265937
+        }
+      }
+    },
+    "gtex_matched_193": {
+      "n_pairs": 193,
+      "n_snvs": 89,
+      "genomic_span_kb": 89.9,
+      "same_sign": 101,
+      "same_sign_pct": 52.331606217616574,
+      "cluster89_ci95_lo": 45.89,
+      "cluster89_ci95_hi": 58.51,
+      "binom_p": 0.56482843586319,
+      "spearman_rho": -0.0306376344533768,
+      "spearman_p": 0.6723200615462699,
+      "max_abs_log2": 0.04071184290331869,
+      "ld_proxy_note": "All GTEx NES signs are 100% uniform within each tissue (49/49 fibroblasts negative, 89/89 muscle negative, 55/55 LCL positive across 89.9 kb), indicating correlated marginal LD proxies of a shared cis-eQTL haplotype (effective independent signals ~1-2) without SuSiE fine-mapping; ALL_FOLDS checkpoint also overlaps GTEx training tissues.",
+      "by_tissue": {
+        "fibroblast derived cell line": {
+          "n": 49,
+          "n_nes_pos": 0,
+          "n_nes_neg": 49,
+          "nes_min": -0.1256,
+          "nes_max": -0.0908,
+          "same_sign": 23,
+          "pct": 46.93877551020408,
+          "binom_p": 0.7754496546815659,
+          "rho": -0.0014806498217370503,
+          "max_abs_log2": 0.03332751417206975
+        },
+        "gastrocnemius medialis": {
+          "n": 89,
+          "n_nes_pos": 0,
+          "n_nes_neg": 89,
+          "nes_min": -0.1886,
+          "nes_max": -0.0721,
+          "same_sign": 49,
+          "pct": 55.0561797752809,
+          "binom_p": 0.39657015814551605,
+          "rho": 0.0006896522582278558,
+          "max_abs_log2": 0.01841400316269683
+        },
+        "lymphoblastoid cell line": {
+          "n": 55,
+          "n_nes_pos": 55,
+          "n_nes_neg": 0,
+          "nes_min": 0.1405,
+          "nes_max": 0.2249,
+          "same_sign": 29,
+          "pct": 52.72727272727272,
+          "binom_p": 0.7877061896700431,
+          "rho": -0.22164450842217007,
+          "max_abs_log2": 0.04071184290331869
+        }
+      }
+    },
+    "pdb_provenance": {
+      "off_native_total": 4547,
+      "off_fallback": 99,
+      "on_native_total": 940,
+      "on_fallback": 3706,
+      "off_by_pdb": {
+        "9E0Z": 2377,
+        "9BLY": 1622,
+        "5NUG": 418,
+        "9E10": 81,
+        "5OWO": 49
+      },
+      "on_by_pdb": {
+        "6F1T": 411,
+        "7Z8I": 248,
+        "6F38": 227,
+        "5OWO": 54
+      }
+    }
+  },
+  "calibrators_am": [
+    {
+      "id": "gw",
+      "label": "Genome-wide (Bergquist 2025)",
+      "short": "GW Ref",
+      "bp4_mod3": 0.07,
+      "bp4_mod": 0.099,
+      "bp4_sup": 0.169,
+      "pp3_sup": 0.792,
+      "pp3_mod": 0.906,
+      "pp3_plus3": 0.972,
+      "pp3_str": 0.99,
+      "ac0_bp4_ok": true
+    },
+    {
+      "id": "predictmd",
+      "label": "PredictMD live API (Platt)",
+      "short": "PredictMD",
+      "bp4_mod": 0.363,
+      "bp4_sup": 0.4928,
+      "pp3_sup": 0.8145,
+      "pp3_mod": 0.9289,
+      "pp3_str": null,
+      "ac0_bp4_ok": false
+    },
+    {
+      "id": "platt",
+      "label": "Matched Platt (n=360, 86-cluster)",
+      "short": "Matched Platt",
+      "bp4_mod": 0.3874,
+      "bp4_sup": 0.4993,
+      "pp3_sup": 0.7929,
+      "pp3_mod": 0.8936,
+      "pp3_str": null,
+      "ac0_bp4_ok": false
+    },
+    {
+      "id": "logit_skew",
+      "label": "Matched Logit-SkewNorm (n=360)",
+      "short": "Logit-Skew",
+      "bp4_mod": 0.4232,
+      "bp4_sup": 0.5949,
+      "pp3_sup": 0.9103,
+      "pp3_mod": 0.9514,
+      "pp3_str": 0.9868,
+      "ac0_bp4_ok": false
+    },
+    {
+      "id": "exact",
+      "label": "acmgscaler Exact (Conover CI)",
+      "short": "Exact",
+      "bp4_mod": 0.3861,
+      "bp4_sup": 0.6416,
+      "pp3_sup": 0.8151,
+      "pp3_mod": 0.8652,
+      "pp3_str": 0.9807,
+      "ac0_bp4_ok": false
+    },
+    {
+      "id": "cluster86",
+      "label": "acmgscaler 86-Cluster (5%/95%)",
+      "short": "86-Cluster",
+      "bp4_mod": 0.2747,
+      "bp4_sup": 0.4251,
+      "pp3_sup": 0.8433,
+      "pp3_mod": 0.8871,
+      "pp3_str": null,
+      "ac0_bp4_ok": "borderline"
+    },
+    {
+      "id": "logit_cl",
+      "label": "acmgscaler Logit-Cluster (5%/95%)",
+      "short": "Logit-Cluster",
+      "bp4_mod": 0.2473,
+      "bp4_sup": 0.4601,
+      "pp3_sup": 0.8851,
+      "pp3_mod": 0.9648,
+      "pp3_str": 0.9938,
+      "ac0_bp4_ok": "borderline"
+    },
+    {
+      "id": "w50",
+      "label": "Pejaver fixed-window W=50",
+      "short": "Pejaver W=50",
+      "bp4_mod": 0.099,
+      "bp4_sup": 0.355,
+      "pp3_sup": 0.9324,
+      "pp3_mod": 0.9774,
+      "pp3_str": null,
+      "ac0_bp4_ok": false
+    }
+  ],
+  "calibrators_revel": [
+    {
+      "id": "gw",
+      "label": "Genome-wide (Pejaver 2022)",
+      "short": "GW Ref",
+      "bp4_mod": 0.183,
+      "bp4_sup": 0.29,
+      "pp3_sup": 0.644,
+      "pp3_mod": 0.773,
+      "pp3_str": 0.932
+    },
+    {
+      "id": "predictmd",
+      "label": "PredictMD live API (MixSkewNorm)",
+      "short": "PredictMD",
+      "bp4_mod": 0.2561,
+      "bp4_sup": 0.3103,
+      "pp3_sup": 0.433,
+      "pp3_mod": 0.4899,
+      "pp3_str": null
+    },
+    {
+      "id": "platt",
+      "label": "Matched Platt (n=360)",
+      "short": "Matched Platt",
+      "bp4_mod": 0.2199,
+      "bp4_sup": 0.291,
+      "pp3_sup": 0.4814,
+      "pp3_mod": 0.5588,
+      "pp3_str": 0.7182
+    },
+    {
+      "id": "logit_skew",
+      "label": "Matched Logit-SkewNorm (n=360)",
+      "short": "Logit-Skew",
+      "bp4_mod": 0.2165,
+      "bp4_sup": 0.2803,
+      "pp3_sup": 0.4864,
+      "pp3_mod": 0.5721,
+      "pp3_str": 0.7508
+    },
+    {
+      "id": "exact",
+      "label": "acmgscaler Exact (Conover CI)",
+      "short": "Exact",
+      "bp4_mod": 0.2648,
+      "bp4_sup": 0.3139,
+      "pp3_sup": 0.4256,
+      "pp3_mod": 0.4852,
+      "pp3_str": 0.7757
+    },
+    {
+      "id": "cluster86",
+      "label": "acmgscaler 86-Cluster",
+      "short": "86-Cluster",
+      "bp4_mod": 0.2417,
+      "bp4_sup": 0.2956,
+      "pp3_sup": 0.4581,
+      "pp3_mod": 0.5186,
+      "pp3_str": 0.8097
+    },
+    {
+      "id": "logit_cl",
+      "label": "acmgscaler Logit-Cluster",
+      "short": "Logit-Cluster",
+      "bp4_mod": 0.2253,
+      "bp4_sup": 0.2865,
+      "pp3_sup": 0.4599,
+      "pp3_mod": 0.5399,
+      "pp3_str": 0.8179
+    },
+    {
+      "id": "w50",
+      "label": "Pejaver fixed-window W=50",
+      "short": "Pejaver W=50",
+      "bp4_mod": 0.195,
+      "bp4_sup": 0.287,
+      "pp3_sup": 0.456,
+      "pp3_mod": 0.547,
+      "pp3_str": null
+    }
+  ],
+  "table1": [
+    {
+      "group": "All (n = 360)",
+      "model": "AlphaMissense",
+      "auroc": 0.9773,
+      "ap": 0.9688,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0109 (+0.0030 to +0.0210)"
+    },
+    {
+      "group": "All (n = 360)",
+      "model": "REVEL",
+      "auroc": 0.9598,
+      "ap": 0.9413,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0284 (+0.0135 to +0.0466)"
+    },
+    {
+      "group": "All (n = 360)",
+      "model": "Baseline integrative model",
+      "auroc": 0.9845,
+      "ap": 0.9782,
+      "logloss": 0.1668,
+      "brier": 0.0486,
+      "delta": "+0.0037 (-0.0005 to +0.0088)"
+    },
+    {
+      "group": "All (n = 360)",
+      "model": "Integrative ensemble",
+      "auroc": 0.9882,
+      "ap": 0.9835,
+      "logloss": 0.1422,
+      "brier": 0.041,
+      "delta": "Reference"
+    },
+    {
+      "group": "AC = 0 (n = 157)",
+      "model": "AlphaMissense",
+      "auroc": 0.9674,
+      "ap": 0.9949,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0098 (-0.0048 to +0.0281)"
+    },
+    {
+      "group": "AC = 0 (n = 157)",
+      "model": "REVEL",
+      "auroc": 0.9142,
+      "ap": 0.9823,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0630 (+0.0101 to +0.1380)"
+    },
+    {
+      "group": "AC = 0 (n = 157)",
+      "model": "Baseline integrative model",
+      "auroc": 0.98,
+      "ap": 0.9969,
+      "logloss": 0.2047,
+      "brier": 0.0574,
+      "delta": "-0.0028 (-0.0136 to +0.0073)"
+    },
+    {
+      "group": "AC = 0 (n = 157)",
+      "model": "Integrative ensemble",
+      "auroc": 0.9772,
+      "ap": 0.9964,
+      "logloss": 0.188,
+      "brier": 0.0531,
+      "delta": "Reference"
+    },
+    {
+      "group": "≥ 2 stars (n = 90)",
+      "model": "AlphaMissense",
+      "auroc": 0.9924,
+      "ap": 0.9912,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0061 (+0.0000 to +0.0200)"
+    },
+    {
+      "group": "≥ 2 stars (n = 90)",
+      "model": "REVEL",
+      "auroc": 0.9949,
+      "ap": 0.9932,
+      "logloss": null,
+      "brier": null,
+      "delta": "+0.0036 (-0.0010 to +0.0122)"
+    },
+    {
+      "group": "≥ 2 stars (n = 90)",
+      "model": "Baseline integrative model",
+      "auroc": 0.9975,
+      "ap": 0.9965,
+      "logloss": 0.0923,
+      "brier": 0.0235,
+      "delta": "+0.0010 (-0.0015 to +0.0053)"
+    },
+    {
+      "group": "≥ 2 stars (n = 90)",
+      "model": "Integrative ensemble",
+      "auroc": 0.9985,
+      "ap": 0.998,
+      "logloss": 0.0644,
+      "brier": 0.0157,
+      "delta": "Reference"
+    }
+  ],
+  "table3": [
+    {
+      "pred": "AlphaMissense",
+      "method": "Genome-wide (Bergquist 2025; +3pt 0.972, ref. ceiling)",
+      "pp3": "0.906 / 0.99",
+      "bp4": "0.169 / 0.099",
+      "bm": "118/6",
+      "bp4_p": "0/0",
+      "vus_mod": 549,
+      "ac0_pol": "96 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "PredictMD live API (Platt; hierarchical prior)",
+      "pp3": "0.9289 / NA",
+      "bp4": "0.4928 / 0.363",
+      "bm": "116/6",
+      "bp4_p": "7/3",
+      "vus_mod": 502,
+      "ac0_pol": "370 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "Matched Platt (n=360, prior 0.0441)",
+      "pp3": "0.8936 / NA",
+      "bp4": "0.4993 / 0.3874",
+      "bm": "119/6",
+      "bp4_p": "7/3",
+      "vus_mod": 572,
+      "ac0_pol": "385 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "Matched Logit-SkewNorm (n=360, prior 0.0441)",
+      "pp3": "0.9514 / 0.9868",
+      "bp4": "0.5949 / 0.4232",
+      "bm": "108/3",
+      "bp4_p": "9/4",
+      "vus_mod": 425,
+      "ac0_pol": "403 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "acmgscaler Exact (Conover median CI)",
+      "pp3": "0.8652 / 0.9807",
+      "bp4": "0.6416 / 0.3861",
+      "bm": "121/6",
+      "bp4_p": "9/3",
+      "vus_mod": 621,
+      "ac0_pol": "384 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "acmgscaler 86-Cluster 5%/95%",
+      "pp3": "0.8871 / NA",
+      "bp4": "0.4251 / 0.2747",
+      "bm": "120/6",
+      "bp4_p": "5/2",
+      "vus_mod": 578,
+      "ac0_pol": "312 / 96 / 0",
+      "func": "3/4 · 4/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "acmgscaler Logit-Cluster 5%/95%",
+      "pp3": "0.9648 / 0.9938",
+      "bp4": "0.4601 / 0.2473",
+      "bm": "105/2",
+      "bp4_p": "5/1",
+      "vus_mod": 373,
+      "ac0_pol": "288 / 96 / 0",
+      "func": "2/4 · 3/4"
+    },
+    {
+      "pred": "AlphaMissense",
+      "method": "Pejaver fixed-window W=50",
+      "pp3": "0.9774 / NA",
+      "bp4": "0.355 / 0.099",
+      "bm": "94/2",
+      "bp4_p": "3/0",
+      "vus_mod": 320,
+      "ac0_pol": "96 / 96 / 0",
+      "func": "1/4 · 3/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "Genome-wide (Pejaver 2022)",
+      "pp3": "0.773 / 0.932",
+      "bp4": "0.29 / 0.183",
+      "bm": "36/0",
+      "bp4_p": "4/2",
+      "vus_mod": 98,
+      "ac0_pol": "208 / 208 / 0",
+      "func": "0/4 · 1/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "PredictMD live API (MixSkewNorm; hierarchical prior)",
+      "pp3": "0.4899 / NA",
+      "bp4": "0.3103 / 0.2561",
+      "bm": "107/7",
+      "bp4_p": "5/4",
+      "vus_mod": 573,
+      "ac0_pol": "351 / 208 / 0",
+      "func": "4/4 · 4/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "Matched Platt (n=360, prior 0.0441)",
+      "pp3": "0.5588 / 0.7182",
+      "bp4": "0.291 / 0.2199",
+      "bm": "91/5",
+      "bp4_p": "4/3",
+      "vus_mod": 403,
+      "ac0_pol": "277 / 208 / 0",
+      "func": "3/4 · 3/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "Matched Logit-SkewNorm (n=360, prior 0.0441)",
+      "pp3": "0.5721 / 0.7508",
+      "bp4": "0.2803 / 0.2165",
+      "bm": "87/5",
+      "bp4_p": "4/3",
+      "vus_mod": 374,
+      "ac0_pol": "270 / 208 / 0",
+      "func": "3/4 · 3/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "acmgscaler Exact (Conover median CI)",
+      "pp3": "0.4852 / 0.7757",
+      "bp4": "0.3139 / 0.2648",
+      "bm": "107/7",
+      "bp4_p": "5/4",
+      "vus_mod": 578,
+      "ac0_pol": "362 / 208 / 0",
+      "func": "4/4 · 4/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "acmgscaler 86-Cluster 5%/95%",
+      "pp3": "0.5186 / 0.8097",
+      "bp4": "0.2956 / 0.2417",
+      "bm": "96/6",
+      "bp4_p": "5/4",
+      "vus_mod": 503,
+      "ac0_pol": "322 / 208 / 0",
+      "func": "4/4 · 4/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "acmgscaler Logit-Cluster 5%/95%",
+      "pp3": "0.5399 / 0.8179",
+      "bp4": "0.2865 / 0.2253",
+      "bm": "93/6",
+      "bp4_p": "4/3",
+      "vus_mod": 456,
+      "ac0_pol": "294 / 208 / 0",
+      "func": "4/4 · 4/4"
+    },
+    {
+      "pred": "REVEL",
+      "method": "Pejaver fixed-window W=50",
+      "pp3": "0.547 / NA",
+      "bp4": "0.287 / 0.195",
+      "bm": "92/6",
+      "bp4_p": "4/2",
+      "vus_mod": 430,
+      "ac0_pol": "227 / 208 / 0",
+      "func": "3/4 · 3/4"
+    },
+    {
+      "pred": "BayesDel-noAF",
+      "method": "Genome-wide (Pejaver 2022)",
+      "pp3": "0.27 / 0.5",
+      "bp4": "-0.18 / -0.36",
+      "bm": "44/0",
+      "bp4_p": "7/1",
+      "vus_mod": 111,
+      "ac0_pol": "180 / 180 / 0",
+      "func": "0/4 · 0/4"
+    },
+    {
+      "pred": "BayesDel-noAF",
+      "method": "Matched Platt (n=360, prior 0.0441)",
+      "pp3": "0.1368 / 0.3244",
+      "bp4": "-0.1732 / -0.2636",
+      "bm": "84/5",
+      "bp4_p": "7/2",
+      "vus_mod": 395,
+      "ac0_pol": "288 / 180 / 0",
+      "func": "3/4 · 1/4"
+    },
+    {
+      "pred": "BayesDel-noAF",
+      "method": "Pejaver fixed-window W=50",
+      "pp3": "0.2002 / NA",
+      "bp4": "-0.2125 / -0.2812",
+      "bm": "61/2",
+      "bp4_p": "4/1",
+      "vus_mod": 237,
+      "ac0_pol": "273 / 180 / 0",
+      "func": "2/4 · 1/4"
+    },
+    {
+      "pred": "MPC",
+      "method": "Genome-wide (Pejaver 2022)",
+      "pp3": "1.828 / NA",
+      "bp4": "NA / NA",
+      "bm": "130/31",
+      "bp4_p": "0/0",
+      "vus_mod": 986,
+      "ac0_pol": "0 / 0 / 0",
+      "func": "4/4 · 4/4"
+    },
+    {
+      "pred": "MPC",
+      "method": "Matched Platt (n=360, prior 0.0441)",
+      "pp3": "2.519 / 3.0478",
+      "bp4": "1.6394 / 1.3885",
+      "bm": "83/9",
+      "bp4_p": "9/3",
+      "vus_mod": 418,
+      "ac0_pol": "333 / 0 / 0",
+      "func": "3/4 · 2/4"
+    },
+    {
+      "pred": "MPC",
+      "method": "Pejaver fixed-window W=50",
+      "pp3": "2.6908 / NA",
+      "bp4": "1.4292 / 1.2618",
+      "bm": "34/2",
+      "bp4_p": "4/1",
+      "vus_mod": 219,
+      "ac0_pol": "241 / 0 / 0",
+      "func": "0/4 · 0/4"
+    }
+  ],
+  "ac0_lr": [
+    {
+      "band": "GW ref. BP4 Mod (<= 0.173)",
+      "range": "<= 0.0990",
+      "pb": "0 / 5",
+      "lr": "0.000",
+      "katz": "<= 0.161 (Koopman 0.082)",
+      "boot": "Drop-1-comp Katz 0.185-0.196 (>0.173); Koopman 0.095-0.100 (sparse 5-allele 1-star support)",
+      "ok": "borderline"
+    },
+    {
+      "band": "GW ref. BP4 Sup (<= 0.416)",
+      "range": "<= 0.1690",
+      "pb": "0 / 10",
+      "lr": "0.000",
+      "katz": "<= 0.080 (Koopman 0.041)",
+      "boot": "Drop-1-comp Katz 0.082-0.087 / Koopman 0.042-0.044 (stable)",
+      "ok": "pass"
+    },
+    {
+      "band": "Pejaver W=50 BP4 (<= 0.416)",
+      "range": "0.1690 to 0.3550",
+      "pb": "3 / 3",
+      "lr": "0.154",
+      "katz": "0.559 (Koopman 0.528)",
+      "boot": "0.570 cond. / 0.748 Hald. (45,689 empty)",
+      "ok": "fail"
+    },
+    {
+      "band": "86-Cluster & Logit BP4 (<= 0.416)",
+      "range": "0.1690 to 0.4251/0.4601",
+      "pb": "5 / 5",
+      "lr": "0.154",
+      "katz": "0.406 (Koopman 0.399)",
+      "boot": "0.411 cond. (78/100) / 0.426 Hald. (5,288 empty)",
+      "ok": "borderline"
+    },
+    {
+      "band": "PredictMD BP4 (<= 0.416)",
+      "range": "0.1690 to 0.4928",
+      "pb": "6 / 5",
+      "lr": "0.185",
+      "katz": "0.464 (Koopman 0.461)",
+      "boot": "0.492 cond. / 0.509 Hald. (5,288 empty; LRT 0.484)",
+      "ok": "fail"
+    },
+    {
+      "band": "acmgscaler Exact Pooled (<= 0.416)",
+      "range": "0.1690 to 0.6416",
+      "pb": "8 / 7",
+      "lr": "0.176",
+      "katz": "0.377 (Koopman 0.377)",
+      "boot": "0.383 / 0.384 (pooled dilution across lower band)",
+      "ok": "borderline"
+    },
+    {
+      "band": "Exact Lower Sub-Band (<= 0.416)",
+      "range": "0.1690 to 0.3861",
+      "pb": "3 / 4",
+      "lr": "0.116",
+      "katz": "0.383 (Koopman 0.366)",
+      "boot": "0.338 / 0.370 (drop-1-comp Katz 0.421-0.535 [4/4]; Koopman 0.385-0.506 [3/4])",
+      "ok": "borderline"
+    },
+    {
+      "band": "Exact Upper Sub-Band (<= 0.416)",
+      "range": "0.3861 to 0.6416",
+      "pb": "5 / 3",
+      "lr": "0.257",
+      "katz": "0.803 (Koopman 0.785)",
+      "boot": "0.853 / 1.132 (full Katz 0.634)",
+      "ok": "fail"
+    },
+    {
+      "band": "PP3 Mod Cumulative (>= 5.79)",
+      "range": ">= 0.9060",
+      "pb": "116 / 2",
+      "lr": "8.96",
+      "katz": ">= 2.96 (Koopman 3.39)",
+      "boot": "3.78 cond. / 3.63 Hald. (2/21 benign FPs; zero-FP oracle: Katz 4.40 vs Koopman 8.76)",
+      "ok": "fail"
+    }
+  ],
+  "table_s16": [
+    {
+      "endpoint": "A0. Pure 3D complex ablation",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (fixed weights)",
+      "added": "+ OFF-Phi trans-dimer interface + 9,292-AA GNM",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7953,
+      "ext_auc": 0.806,
+      "delta": 0.0107,
+      "ci_lo": -0.0046,
+      "ci_hi": 0.0292
+    },
+    {
+      "endpoint": "A0. Pure 3D complex ablation",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (fixed weights)",
+      "added": "+ Homodimer + DDA/LIS1/MTBD partner complex",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7953,
+      "ext_auc": 0.8369,
+      "delta": 0.0416,
+      "ci_lo": 0.0059,
+      "ci_hi": 0.0772
+    },
+    {
+      "endpoint": "A0. Pure 3D complex ablation",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Homodimer self-assembly (Phi + 9,292-AA GNM + ΔΦ)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8011,
+      "delta": 0.0022,
+      "ci_lo": -0.0325,
+      "ci_hi": 0.037
+    },
+    {
+      "endpoint": "A0. Pure 3D complex ablation",
+      "baseline": "Homodimer self-assembly (5-fold CV; exploratory direct contrast)",
+      "added": "+ Binding-partner interfaces (DDA + LIS1 + MTBD-tubulin)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.853,
+      "delta": 0.0519,
+      "ci_lo": 0.0054,
+      "ci_hi": 0.1029
+    },
+    {
+      "endpoint": "A0. Pure 3D complex ablation",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Homodimer + DDA/LIS1/MTBD partner complex (5-fold CV)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.853,
+      "delta": 0.0541,
+      "ci_lo": 0.0029,
+      "ci_hi": 0.1149
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Composite DDA+accessory interface (s6; 75.9% 9BLY IC/LIC)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8329,
+      "delta": 0.0318,
+      "ci_lo": -0.003,
+      "ci_hi": 0.0679
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Extrinsic dynactin only (6F1T/7Z8I/6F38, excl. 9BLY IC/LIC)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8289,
+      "delta": 0.0278,
+      "ci_lo": 0.0015,
+      "ci_hi": 0.0638
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Extrinsic cargo-adaptor only (BICDR1/HOOK3)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8037,
+      "delta": 0.0026,
+      "ci_lo": -0.0059,
+      "ci_hi": 0.0149
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Extrinsic dynactin + cargo-adaptor (excl. 9BLY IC/LIC)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8282,
+      "delta": 0.0271,
+      "ci_lo": -0.0012,
+      "ci_hi": 0.0639
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Constitutive holo-dynein accessory chains (IC/LIC/LC8)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8138,
+      "delta": 0.0127,
+      "ci_lo": -0.0087,
+      "ci_hi": 0.034
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ 9BLY-only constitutive accessory chains",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.797,
+      "delta": -0.0041,
+      "ci_lo": -0.0088,
+      "ci_hi": -0.0006
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ LIS1 motor interface (PDB 9E0Z/8DYU)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8003,
+      "delta": -0.0008,
+      "ci_lo": -0.0055,
+      "ci_hi": 0.0032
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ MTBD-tubulin interface (PDB 6RZB; n = 16 > 0)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8349,
+      "delta": 0.0338,
+      "ci_lo": 0.0045,
+      "ci_hi": 0.0709
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Binary MTBD domain flag (0 tubulin coordinates)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8332,
+      "delta": 0.0321,
+      "ci_lo": -0.0111,
+      "ci_hi": 0.0846
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ MTBD tubulin distance only (no chemistry factor)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8303,
+      "delta": 0.0292,
+      "ci_lo": 0.0027,
+      "ci_hi": 0.0621
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Composite DDA + MTBD-tubulin interfaces",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8544,
+      "delta": 0.0533,
+      "ci_lo": 0.0069,
+      "ci_hi": 0.1036
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Homodimer self-assembly (5-fold CV)",
+      "added": "+ Clean partner complex (extrinsic DDA + LIS1 + MTBD, excl. 9BLY IC/LIC)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8011,
+      "ext_auc": 0.8557,
+      "delta": 0.0546,
+      "ci_lo": 0.0153,
+      "ci_hi": 0.1013
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Clean partner complex (extrinsic DDA + LIS1 + MTBD, excl. 9BLY IC/LIC)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8557,
+      "delta": 0.0568,
+      "ci_lo": 0.0046,
+      "ci_hi": 0.1188
+    },
+    {
+      "endpoint": "A0. Pure 3D per-partner & decomposition",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Clean partner complex without gated phi-interface or ΔΦ",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.863,
+      "delta": 0.0641,
+      "ci_lo": 0.0123,
+      "ci_hi": 0.1251
+    },
+    {
+      "endpoint": "A0. Pure 3D domain-adjusted sensitivity",
+      "baseline": "Matched monomer + six-category major region (5-fold CV)",
+      "added": "+ Full partner complex (symmetric major region adjustment)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.822,
+      "ext_auc": 0.8395,
+      "delta": 0.0176,
+      "ci_lo": -0.0118,
+      "ci_hi": 0.048
+    },
+    {
+      "endpoint": "A0. Pure 3D domain-adjusted sensitivity",
+      "baseline": "Matched monomer + six-category major region (5-fold CV)",
+      "added": "+ Clean partner complex (symmetric major region adjustment)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.822,
+      "ext_auc": 0.8389,
+      "delta": 0.0169,
+      "ci_lo": -0.0118,
+      "ci_hi": 0.0503
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Partner complex without gated phi-interface or ΔΦ",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8598,
+      "delta": 0.0609,
+      "ci_lo": 0.0077,
+      "ci_hi": 0.1194
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Matched un-gated s4_phi (d0=3.5, tau=3.0, chem, no ΔΦ gate)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8604,
+      "delta": 0.0615,
+      "ci_lo": 0.0065,
+      "ci_hi": 0.1217
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Full quaternary 3D with 4,646-AA monomer GNM (5-fold CV)",
+      "added": "Same-PDB 9,292-AA dimer GNM swap",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.8574,
+      "ext_auc": 0.8525,
+      "delta": -0.0049,
+      "ci_lo": -0.0186,
+      "ci_hi": 0.0085
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Partner complex with un-gated native OFF-Phi exp(−d/5)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8555,
+      "delta": 0.0565,
+      "ci_lo": 0.0033,
+      "ci_hi": 0.1163
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Partner complex using OFF-state GNM only (excl. ON splay)",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8588,
+      "delta": 0.0598,
+      "ci_lo": 0.0094,
+      "ci_hi": 0.1184
+    },
+    {
+      "endpoint": "A0. Pure 3D sensitivity (phi-gate & GNM)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (5-fold CV)",
+      "added": "+ Partner complex using ON-state GNM only",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.7989,
+      "ext_auc": 0.8422,
+      "delta": 0.0433,
+      "ci_lo": -0.0138,
+      "ci_hi": 0.1129
+    },
+    {
+      "endpoint": "A0. Pure 3D (3D ≤ 10 Å union CV)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (50 groups)",
+      "added": "+ Full partner-bound quaternary complex (50 groups)",
+      "n": 360,
+      "groups": 50,
+      "base_auc": 0.7931,
+      "ext_auc": 0.8199,
+      "delta": 0.0267,
+      "ci_lo": -0.0219,
+      "ci_hi": 0.0951
+    },
+    {
+      "endpoint": "A0. Pure 3D (3D ≤ 10 Å union CV)",
+      "baseline": "Homodimer self-assembly (50 groups)",
+      "added": "+ Binding-partner interfaces (DDA + LIS1 + MTBD, 50 groups)",
+      "n": 360,
+      "groups": 50,
+      "base_auc": 0.7766,
+      "ext_auc": 0.8199,
+      "delta": 0.0432,
+      "ci_lo": -0.0081,
+      "ci_hi": 0.0895
+    },
+    {
+      "endpoint": "A0. Pure 3D (3D ≤ 10 Å union CV)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (50 groups)",
+      "added": "+ Clean partner complex (excl. 9BLY IC/LIC, 50 groups)",
+      "n": 360,
+      "groups": 50,
+      "base_auc": 0.7931,
+      "ext_auc": 0.8243,
+      "delta": 0.0312,
+      "ci_lo": -0.0163,
+      "ci_hi": 0.1101
+    },
+    {
+      "endpoint": "A0. Pure 3D (3D ≤ 10 Å union CV)",
+      "baseline": "Homodimer self-assembly (50 groups)",
+      "added": "+ Clean partner complex (excl. 9BLY IC/LIC, 50 groups)",
+      "n": 360,
+      "groups": 50,
+      "base_auc": 0.7766,
+      "ext_auc": 0.8243,
+      "delta": 0.0477,
+      "ci_lo": 0.0099,
+      "ci_hi": 0.1009
+    },
+    {
+      "endpoint": "A0. Pure 3D (Joint 30-AA + 3D ≤ 10 Å CV)",
+      "baseline": "Matched monomer 3D + 4,646-AA monomer GNM (19 groups)",
+      "added": "+ Full partner-bound quaternary complex (19 groups)",
+      "n": 360,
+      "groups": 19,
+      "base_auc": 0.7853,
+      "ext_auc": 0.7675,
+      "delta": -0.0178,
+      "ci_lo": -0.0609,
+      "ci_hi": 0.0275
+    },
+    {
+      "endpoint": "A0. Pure 3D (Joint 30-AA + 3D ≤ 10 Å CV)",
+      "baseline": "Homodimer self-assembly (19 groups)",
+      "added": "+ Binding-partner interfaces (DDA + LIS1 + MTBD, 19 groups)",
+      "n": 360,
+      "groups": 19,
+      "base_auc": 0.7125,
+      "ext_auc": 0.7675,
+      "delta": 0.055,
+      "ci_lo": -0.0051,
+      "ci_hi": 0.1234
+    },
+    {
+      "endpoint": "A. ClinVar classification",
+      "baseline": "Conservation + LOCO",
+      "added": "Dynein structural score",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9383,
+      "ext_auc": 0.9543,
+      "delta": 0.016,
+      "ci_lo": 0.002,
+      "ci_hi": 0.0338
+    },
+    {
+      "endpoint": "A. ClinVar classification",
+      "baseline": "Conservation + LOCO + domain + amino acid identities",
+      "added": "Dynein structural score",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9501,
+      "ext_auc": 0.9561,
+      "delta": 0.006,
+      "ci_lo": -0.0029,
+      "ci_hi": 0.0162
+    },
+    {
+      "endpoint": "A. ClinVar classification",
+      "baseline": "REVEL + LOCO",
+      "added": "Dynein structural score",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9706,
+      "ext_auc": 0.9738,
+      "delta": 0.0031,
+      "ci_lo": -0.0033,
+      "ci_hi": 0.0117
+    },
+    {
+      "endpoint": "A. ClinVar classification",
+      "baseline": "AlphaMissense + LOCO",
+      "added": "Dynein structural score",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9829,
+      "ext_auc": 0.9845,
+      "delta": 0.0016,
+      "ci_lo": -0.0017,
+      "ci_hi": 0.0059
+    },
+    {
+      "endpoint": "A. ClinVar classification (ensemble)",
+      "baseline": "Ensemble without five dynein structural features",
+      "added": "Five dynein structural features",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9874,
+      "ext_auc": 0.9882,
+      "delta": 0.0007,
+      "ci_lo": -0.0013,
+      "ci_hi": 0.0032
+    },
+    {
+      "endpoint": "A. ClinVar classification (ensemble)",
+      "baseline": "Ensemble without 31-codon LOCO",
+      "added": "31-codon LOCO depletion",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.981,
+      "ext_auc": 0.9882,
+      "delta": 0.0072,
+      "ci_lo": 0.0001,
+      "ci_hi": 0.0174
+    },
+    {
+      "endpoint": "A. ClinVar classification (ensemble)",
+      "baseline": "Ensemble without structure or LOCO",
+      "added": "Structure + 31-codon LOCO",
+      "n": 360,
+      "groups": 86,
+      "base_auc": 0.9798,
+      "ext_auc": 0.9882,
+      "delta": 0.0084,
+      "ci_lo": 0.0005,
+      "ci_hi": 0.0208
+    },
+    {
+      "endpoint": "B. Reported MCD",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 59,
+      "base_auc": 0.722,
+      "ext_auc": 0.8057,
+      "delta": 0.0837,
+      "ci_lo": 0.0157,
+      "ci_hi": 0.1652
+    },
+    {
+      "endpoint": "B. Reported MCD",
+      "baseline": "Domain + position + REVEL",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 59,
+      "base_auc": 0.7744,
+      "ext_auc": 0.7946,
+      "delta": 0.0201,
+      "ci_lo": -0.0327,
+      "ci_hi": 0.0715
+    },
+    {
+      "endpoint": "B. Reported MCD",
+      "baseline": "Domain + position + AlphaMissense",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 59,
+      "base_auc": 0.8135,
+      "ext_auc": 0.827,
+      "delta": 0.0135,
+      "ci_lo": -0.0268,
+      "ci_hi": 0.0553
+    },
+    {
+      "endpoint": "B. Reported MCD",
+      "baseline": "Domain + position + AlphaMissense + REVEL",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 59,
+      "base_auc": 0.8107,
+      "ext_auc": 0.8098,
+      "delta": -0.0009,
+      "ci_lo": -0.0397,
+      "ci_hi": 0.0395
+    },
+    {
+      "endpoint": "B. Reported MCD (41 unified groups)",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 41,
+      "base_auc": 0.7074,
+      "ext_auc": 0.7949,
+      "delta": 0.0874,
+      "ci_lo": 0.0268,
+      "ci_hi": 0.1854
+    },
+    {
+      "endpoint": "B. Reported MCD (41 unified groups)",
+      "baseline": "Domain + position + coordinate source",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 41,
+      "base_auc": 0.7229,
+      "ext_auc": 0.8024,
+      "delta": 0.0795,
+      "ci_lo": 0.0176,
+      "ci_hi": 0.1809
+    },
+    {
+      "endpoint": "B. Reported MCD (41 unified groups)",
+      "baseline": "Domain + position + AlphaMissense + REVEL",
+      "added": "Eight structural features",
+      "n": 96,
+      "groups": 41,
+      "base_auc": 0.804,
+      "ext_auc": 0.7984,
+      "delta": -0.0056,
+      "ci_lo": -0.049,
+      "ci_hi": 0.037
+    },
+    {
+      "endpoint": "B. Reported MCD (gnomAD AC = 0)",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 88,
+      "groups": 54,
+      "base_auc": 0.7512,
+      "ext_auc": 0.8019,
+      "delta": 0.0507,
+      "ci_lo": -0.0095,
+      "ci_hi": 0.1244
+    },
+    {
+      "endpoint": "B. Reported MCD (ClinVar P/LP, all stars)",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 56,
+      "groups": 31,
+      "base_auc": 0.6861,
+      "ext_auc": 0.6956,
+      "delta": 0.0095,
+      "ci_lo": -0.0963,
+      "ci_hi": 0.145
+    },
+    {
+      "endpoint": "B. Reported MCD (ClinVar ≥ 1-star P/LP)",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 49,
+      "groups": 24,
+      "base_auc": 0.7447,
+      "ext_auc": 0.7432,
+      "delta": -0.0015,
+      "ci_lo": -0.0882,
+      "ci_hi": 0.111
+    },
+    {
+      "endpoint": "B. Reported MCD (ClinVar ≥ 1-star P/LP)",
+      "baseline": "Domain + position + AlphaMissense + REVEL",
+      "added": "Eight structural features",
+      "n": 49,
+      "groups": 24,
+      "base_auc": 0.7618,
+      "ext_auc": 0.7449,
+      "delta": -0.0169,
+      "ci_lo": -0.1209,
+      "ci_hi": 0.0664
+    },
+    {
+      "endpoint": "B. Reported MCD (Non-P/LP subset)",
+      "baseline": "Domain + position",
+      "added": "Eight structural features",
+      "n": 40,
+      "groups": 34,
+      "base_auc": 0.7045,
+      "ext_auc": 0.7844,
+      "delta": 0.0799,
+      "ci_lo": -0.0135,
+      "ci_hi": 0.1896
+    },
+    {
+      "endpoint": "B. Reported MCD (Non-P/LP subset)",
+      "baseline": "Domain + position + AlphaMissense + REVEL",
+      "added": "Eight structural features",
+      "n": 40,
+      "groups": 34,
+      "base_auc": 0.8624,
+      "ext_auc": 0.8522,
+      "delta": -0.0102,
+      "ci_lo": -0.0526,
+      "ci_hi": 0.0311
+    }
+  ],
+  "sentinels": [
+    {
+      "variant": "p.Met466Val (c.1396A>G)",
+      "grch38": "chr14:101983544 A>G",
+      "class": "In-frame cryptic donor (Exon 7, −22 AA)",
+      "ac": 0,
+      "hom": 0,
+      "score": "SpliceAI 0.849; AG2 33.2% E7(−66nt)−E8",
+      "clinvar": "Pathogenic (1-star; VCV001520504.6; SCV002308534.5)",
+      "clinical_note": "Sole AC = 0 benchmark control with SpliceAI ≥ 0.20; AlphaGenome 2 predicts in-frame p.Met466_Gln487del across 16.8–52.7% GTEx and 25.9–48.6% ENCODE junctions (Exon 7 RNA −18.3%)."
+    },
+    {
+      "variant": "p.Ile353Val (c.1057A>G)",
+      "grch38": "chr14:101983114 A>G",
+      "class": "In-frame Tail donor (Exon 6, −59 AA)",
+      "ac": 0,
+      "hom": 0,
+      "score": "SpliceAI 0.920; AG2 22.7% (NPC 47.9%); AM 0.183",
+      "clinvar": "Uncertain significance (1-star)",
+      "clinical_note": "Low-scoring missense VUS predicted by AlphaGenome 2 to trigger E6(−177nt)−E7 deletion p.Ile353_Lys411del, spanning 7 experimentally resolved OFF-Phi trans-dimer positions ≤ 10 Å in PDB 9BLY (Thr398–Glu408, closest His403–Val533 at 5.61 Å; 0 native ON contacts ≤ 10 Å). Priority RT-PCR candidate."
+    },
+    {
+      "variant": "p.Ala356Val (c.1067C>T)",
+      "grch38": "chr14:101983124 C>T",
+      "class": "In-frame Tail donor (Exon 6, −56 AA)",
+      "ac": 1,
+      "hom": 0,
+      "score": "SpliceAI 0.735; AM 0.961 (REVEL 0.415); AG2 GTEx 0.8–2.8%, ENCODE 1.4–16.2%",
+      "clinvar": "Uncertain significance (1-star)",
+      "clinical_note": "Adjacent Tail dimerization VUS carrying both high protein-level AlphaMissense (0.961) and predicted E6(−168nt)−E7 deletion p.Ala356_Lys411del spanning 7 OFF-Phi contacts ≤ 10 Å in PDB 9BLY (closest 5.61 Å; 0 native ON), with 8.5-fold higher predicted aberrant share in ENCODE motor neurons (16.2%) than skeletal muscle (1.9%) vs. low GTEx baseline (0.8–2.8%)."
+    },
+    {
+      "variant": "p.Lys1514Arg (c.4541A>G)",
+      "grch38": "chr14:102001680 A>G",
+      "class": "Canonical donor loss (Exon 21, non-hit outlier)",
+      "ac": 0,
+      "hom": 0,
+      "score": "SpliceAI 0.716; AM 0.103; AG2 39.6 pp usage, E21−E22 −20.8%",
+      "clinvar": "Uncertain significance (1-star)",
+      "clinical_note": "Leading non-aberrant-junction donor-loss outlier in the 81-allele screen: AlphaMissense scores 0.103, whereas AlphaGenome 2 predicts 39.6 pp splice-usage change and −20.8% median canonical E21−E22 junction loss (−37.5% to −5.7%) without crossing the aberrant-junction triage gate."
+    },
+    {
+      "variant": "p.Thr2745Pro (c.8233A>C)",
+      "grch38": "chr14:102018506 A>C",
+      "class": "Frameshift cryptic acceptor (Exon 41)",
+      "ac": 0,
+      "hom": 0,
+      "score": "SpliceAI 0.144 (< 0.20); AG2 49.1% (blood 68.7%)",
+      "clinvar": "Uncertain significance (1-star)",
+      "clinical_note": "Leading SpliceAI-negative (< 0.20) AlphaGenome 2 hit: predicts frameshifting E40−E41(−61nt) acceptor shift. Frameshift NMD context requires RNA/segregation proof under ClinGen HI = 0."
+    },
+    {
+      "variant": "c.8343+5G>A",
+      "grch38": "chr14:102018621 G>A",
+      "class": "Intronic +5 splice (shared blind spot)",
+      "ac": 35,
+      "hom": 0,
+      "score": "SpliceAI 0.0029; AG2 flat 0.0088–0.0539%",
+      "clinvar": "Conflicting (0-star; VCV000665144.11)",
+      "clinical_note": "Exon 41 skipping demonstrated on qualitative blood RT-PCR in Innella et al. (2025, Fig. 2E) yet flat in both SpliceAI and AlphaGenome 2; experimental RNA testing remains essential when suspicion persists."
+    },
+    {
+      "variant": "p.Arg2492Ter (c.7474C>T)",
+      "grch38": "chr14:102016349 C>T",
+      "class": "Stop-gained (Exon 37, 3n=Yes)",
+      "ac": 1,
+      "hom": 0,
+      "score": "Shared gnomAD & ClinVar",
+      "clinvar": "Likely pathogenic (2-star; VCV001033420.2)",
+      "clinical_note": "Present in both gnomAD v4.1 MANE HC-LOFTEE and ClinVar PTV sets; bridges p.Ile2490Val across 268 bp in spatial component clustering. ClinGen HI = 0 requires case-level PVS1 caution."
+    },
+    {
+      "variant": "c.13938_13941del (p.(Ter4647LeuextTer3))",
+      "grch38": "chr14:102050558 GAGTA>G",
+      "class": "Exon 78 stop-loss extension",
+      "ac": 1,
+      "hom": 0,
+      "score": "gnomAD MANE Edge Case",
+      "clinvar": "Uncertain significance (1-star; VCV003711150.2)",
+      "clinical_note": "Verified by direct GRCh38 coding translation: replaces Glu4646/Ter4647 with Glu4646=/Leu4647/Phe4648/Ter4649 (+2 C-terminal residues), correcting automated VEP frameshift nomenclature."
+    },
+    {
+      "variant": "Intronic Benchmark (7 P / 896 B SNVs)",
+      "grch38": "Full DYNC1H1 locus (903 SNVs)",
+      "class": "4 canonical ±1/2 + 3 flanking",
+      "ac": 0,
+      "hom": 0,
+      "score": "SpliceAI ≥ 0.20: 7/7 P, 19/896 B",
+      "clinvar": "AUROC 0.9994 (AP 0.948)",
+      "clinical_note": "All 4 canonical (0.994–0.998) and 3 non-canonical flanking pathogenic SNVs (0.377, 0.885, 0.998) cleared SpliceAI ≥ 0.20; 4,889 total alerts across 275,613 locus SNVs (3,342 AlphaGenome Atlas overlap)."
+    }
+  ],
+  "domains": [
+    {
+      "name": "Tail/Dimerization",
+      "start": 1,
+      "end": 1373,
+      "color": "#0072B5",
+      "role": "Heavy-chain homodimerization & dynactin-adaptor (BICD2/HOOK3) cargo track; predominant SMALED1 / CMT2O motor neuropathy region (MCD 17/52 published)."
+    },
+    {
+      "name": "Linker",
+      "start": 1374,
+      "end": 1867,
+      "color": "#6F6B9A",
+      "role": "Mechanical power-stroke lever swinging across the AAA+ ring during ATP hydrolysis (includes p.Glu1518Lys)."
+    },
+    {
+      "name": "AAA1-AAA4a",
+      "start": 1868,
+      "end": 3168,
+      "color": "#BC3C29",
+      "role": "Primary catalytic ATPase modules (AAA1 site of main hydrolysis, AAA3 regulatory switch, LIS1 interface); strongly enriched for reported MCD (Motor+Stalk OR 14.41)."
+    },
+    {
+      "name": "Stalk/MTBD",
+      "start": 3169,
+      "end": 3551,
+      "color": "#C87D28",
+      "role": "Antiparallel coiled-coil stalk (CC1/CC2) coupling AAA+ nucleotide state to microtubule-binding domain affinity via alpha/beta helix sliding."
+    },
+    {
+      "name": "AAA4b-AAA6",
+      "start": 3552,
+      "end": 4221,
+      "color": "#20854E",
+      "role": "Structural AAA+ ring modules and buttress (AAA5) transmitting force into the stalk coiled coil."
+    },
+    {
+      "name": "C-Terminal (CTD)",
+      "start": 4222,
+      "end": 4646,
+      "color": "#243B53",
+      "role": "C-terminal regulatory cap packing against AAA1/AAA6 on the motor ring face."
+    }
+  ]
+}
