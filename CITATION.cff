@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use these author-derived tables (CC-BY-4.0) or analysis code (CC-BY-NC-4.0), please cite this work."
 title: "Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in DYNC1H1"
-version: "9.4.21"
+version: "9.5.0"
 doi: "10.5281/zenodo.25698090"
-date-released: "2026-12-28"
+date-released: "2026-12-29"
 license: "CC-BY-NC-4.0"
 authors:
   - family-names: "Cirak"

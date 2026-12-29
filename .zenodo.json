@@ -1,7 +1,7 @@
 {
   "title": "Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in DYNC1H1: author-derived summary tables (CC-BY-4.0) and reproducible analysis archive (CC-BY-NC-4.0)",
   "upload_type": "dataset",
-  "description": "Harmonized DYNC1H1 variant evaluation dataset (11,833 alleles; 360 ClinVar controls with at least one star; 90 two-star controls; 2,085 VUS/Conflicting), all 14 primary input tables for offline reproduction, full-length two-state homodimer structural templates (18 experimental PDB structures), deterministic integrative model outputs (baseline integrative model and four-model integrative ensemble built on the native dynein structural score and 31-codon missense depletion), controlled structural ablations (Table S16), paired AlphaGenome 2 RNA/splicing and GTEx eQTL evaluations (Tables S17-S19), multi-method calibration matrices, full-sample and AC=0 local likelihood-ratio evaluations, selected ClinVar XML extracts, and canonical MANE Select gnomAD v2.1.1/v3.1.2/v4.1 membership files supporting the DYNC1H1 manuscript prepared for Human Genetics and Genomics Advances (HGG Advances). Article content and author-derived summary tables (Tables 1-2, S1-S4, S6-S9, S12-S17, S19, and S20) carry CC-BY-4.0; third-party per-variant scores (Tables S5, S10, S11, S18, and master columns) remain subject to upstream source licenses; paired AlphaGenome 2 outputs follow non-commercial research terms (https://alphagenome.google/terms) and GENCODE terms; author-written code and the external review archive carry CC-BY-NC-4.0.",
+  "description": "Harmonized DYNC1H1 variant evaluation dataset (11,938 alleles; 4,435 missense; 368 ClinVar controls with at least one star [145 P/LP, 223 B/LB, 89 groups]; 91 two-star controls; 2,175 unresolved VUS/Conflicting [1,160 AC=0]), all primary input tables for offline reproduction, full-length two-state homodimer structural templates (18 experimental PDB structures), deterministic integrative model outputs (baseline integrative model and four-model integrative ensemble built on the native dynein structural score and 31-codon missense depletion), controlled structural ablations (Table S16), paired AlphaGenome 2 RNA/splicing and GTEx eQTL evaluations across 588 SNVs including 497 coding missense alleles (Tables S17-S19), multi-method calibration matrices, full-sample and AC=0 local Katz/Koopman likelihood-ratio evaluations, selected ClinVar XML extracts, and canonical MANE Select gnomAD v2.1.1/v3.1.2/v4.1 membership files supporting the DYNC1H1 manuscript submitted to Human Genetics and Genomics Advances (HGG Advances). Article content and author-derived summary tables (Tables 1-2, S1-S4, S6-S9, S12-S17, S19, and S20) carry CC-BY-4.0; third-party per-variant scores (Tables S5, S10, S11, S18, and master columns) remain subject to upstream source licenses; paired AlphaGenome 2 outputs follow non-commercial research terms (https://alphagenome.google/terms) and GENCODE terms; author-written code and the external review archive carry CC-BY-NC-4.0.",
   "creators": [
     {
       "name": "Cirak, Sebahattin",
@@ -20,8 +20,8 @@
     "REVEL",
     "HGG Advances"
   ],
-  "version": "9.4.21",
+  "version": "9.5.0",
   "doi": "10.5281/zenodo.25698090",
   "access_right": "restricted",
-  "publication_date": "2026-12-28"
+  "publication_date": "2026-12-29"
 }

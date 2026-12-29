@@ -8,20 +8,20 @@ visibility pack
 priority 1
 html DYNC1H1_TrackHub_Doc
 
-track DYNC1H1_Missense_Integrative_4386
-bigDataUrl DYNC1H1_Missense_Integrative_4386_GRCh38.bb
+track DYNC1H1_Missense_Integrative_4435
+bigDataUrl DYNC1H1_Missense_Integrative_4435_GRCh38.bb
 shortLabel DYNC1H1 Missense
-longLabel DYNC1H1 4,386 Missense Alleles: Integrative Ensemble, Baseline, AM & REVEL
+longLabel DYNC1H1 4,435 Missense Alleles: Integrative Ensemble, Baseline, AM & REVEL
 type bigBed 9
 itemRgb on
 visibility pack
 priority 2
 html DYNC1H1_TrackHub_Doc
 
-track DYNC1H1_Harmonized_Locus_11833
-bigDataUrl DYNC1H1_Harmonized_Locus_11833_GRCh38.bb
-shortLabel DYNC1H1 All 11833
-longLabel DYNC1H1 11,833 Harmonized GRCh38 Locus Alleles (ClinVar, gnomAD v4.1, LOVD)
+track DYNC1H1_Harmonized_Locus_11938
+bigDataUrl DYNC1H1_Harmonized_Locus_11938_GRCh38.bb
+shortLabel DYNC1H1 All 11938
+longLabel DYNC1H1 11,938 Harmonized GRCh38 Locus Alleles (ClinVar, gnomAD v4.1, LOVD)
 type bigBed 9
 itemRgb on
 visibility dense

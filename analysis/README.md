@@ -1,21 +1,10 @@
-# Reproducible Analysis & Verification Scripts (`v9.4.21`)
+# Reproducible Analysis & Verification Scripts (`v9.5.0`)
 
-This directory contains exclusively the `7` author-written Python scripts required for mathematical, statistical, biophysical, and archive-integrity verification of *Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in DYNC1H1* (Sebahattin Cirak, MD; `CC-BY-NC-4.0`). Manuscript-packaging and figure-plotting scripts are intentionally excluded from this public repository.
+All computational analyses reported in the *Human Genetics and Genomics Advances* (*HGG Advances*) manuscript (`v9.5.0`) can be reproduced offline against `DYNC1H1_HGG_Advances_v9_5_0_Complete_Review_Archive_2026.zip` (Zenodo reserved DOI `10.5281/zenodo.25698090`):
 
-## Included Scripts (`7`)
-
-* `verify_v9_humgenomics_release.py`: Standalone offline archive verifier (bijective SHA-256 manifest, CSV-to-Excel parity, OOXML/metadata checks, negative tamper detection).
-* `run_v9_integrative_and_s16.py`: Nested sequence-proximity grouped cross-validation (`5 outer x 4 inner folds` across 86 sequence-proximity groups) for the baseline integrative model, monotone gradient boosting, domain-interaction spline, four-model integrative ensemble, temporal 2022-to-2023 split, structural ablations (`Table S16`), and phenotype models (`50 x 5` repeated grouped CV).
-* `run_v9_1_1_option_a_analyses.py`: Symmetric `50`-group 3D-contact-union CV (`0.9869`), symmetric `19`-group joint `30-AA + 3D` CV (`0.9875`), exact 9,292-AA homodimer vs. 4,646-AA monomer Kirchhoff GNM, clean extrinsic partner decomposition (`0.8557`), baseline regularization audits, strict nested high-specificity operating points (`Table 2`), and unified 41-group MCD models (`Table S16B`).
-* `compute_v9_0_1_sensitivities.py`: Boundary-valid Koopman (1984) and Haldane-Katz `AC = 0` local LR bounds (`Table S4`), leave-one-component-out checks, and multi-calibrator sensitivity audits.
-* `run_v8_gim_analyses.py` & `freeze_v8_gim_tables.py`: Multi-method ACMG/AMP calibration (PredictMD, `acmgscaler` Exact/Cluster/Logit-Cluster, matched Platt, Logit-SkewNormal, Pejaver W=50), 1,000,000-resample `AC = 0` local LR bounds, BP4 Policy 1 to 3 point-balance transitions, canonical MANE Select LoF audit, and full-locus splicing checks.
-* `run_v9_2_alphagenome2_integration.py`: Paired AlphaGenome 2 1-Mb sequence evaluation across 486 unique missense alleles and 89 intragenic GTEx eQTL SNVs (`17` GTEx + ENCODE RNA-seq tracks), paired cross-validated ensemble extension (`Table S17`), verified cis-splicing catalog (`Table S18`), and experimental PDB/RNA track provenance (`Table S19`).
-
-## Reference Runtime & Quick Check
-
-Primary modeling outputs were generated under Python `3.14.7` (`scikit-learn 1.10.0`, `numpy 2.5.5`, `pandas 3.1.2`, `scipy 1.18.1`, `threadpoolctl` single-threaded). See [REPRODUCE.md](REPRODUCE.md) for full step-by-step commands.
-
-```bash
-python3 -m pip install -r analysis/requirements.txt
-python3 analysis/verify_v9_humgenomics_release.py --archive-zip /path/to/DYNC1H1_HumanGenomics_v9_4_21_Complete_Review_Archive_2026.zip
-```
+* `verify_v9_hgg_advances_release.py`: Verifies ZIP integrity, sealed master table SHA-256 (`n = 11,938`), zero determinism drift (`0.0`), and exact headline `v9.5.0` counts.
+* `run_v8_gim_analyses.py` & `freeze_v8_gim_tables.py`: Seven-method ACMG/AMP calibration audit across `368` ClinVar controls (`145 P / 223 B`, `89` groups) and `2,175` unresolved alleles (`1,160` AC = 0), Katz and Koopman (1984) local interval LRs, `1,000,000`-resample cluster bounds, leave-one-component-out deletions, and functional/LoF/intronic audits.
+* `run_v9_integrative_and_s16.py`: Nested `5 × 4` four-model integrative ensemble (`AUROC 0.9862`, mean log loss `0.1505`), default and inner-CV tuned three-feature baseline, temporal split (`0.989` tie), and Table S16 structural ablations (`0.0` determinism diff across `4,427` scored missense alleles).
+* `run_v9_1_1_option_a_analyses.py`: Controlled pure-3D ablations (`89`-group, symmetric `52`-group `3D ≤ 10 Å`, `20`-group joint `30-AA + 3D ≤ 10 Å`), extrinsic partner decomposition (clean partner `0.8593` / `0.8474`), 8-config Kirchhoff GNM parameter sweep, `41`-group MCD controls, and baseline C/Platt audits.
+* `run_v9_2_alphagenome2_integration.py`: Paired AlphaGenome 2 (`2.1.0`, `ALL_FOLDS`) 1-Mb sequence evaluation across `497` coding missense alleles (`101` aberrant-junction scanned; `20` cataloged hits) and `89` intragenic GTEx eQTL SNVs (`193` matched pairs), paired cross-validated extension (`Table S17`), verified cis-splicing catalog (`Table S18`), and PDB/RNA track provenance (`Table S19`).
+* `step1_build_repaired_v9_5_inputs.py`, `step2_run_live_ag2_for_restored.py`, `step3a_recompute_v7_s19a_v9_5.py`, `step3b_refit_compact_and_run_v9_5.py`: Provenance pipeline restoring the `250` genuine `NM_001376.5` small variants in Exons 11 and 46–48 (while excluding `51` multi-gene CNVs) with preserved `v3` `cv_fold_5` assignments and live AlphaGenome 2.1.0 scoring of all `11` restored target alleles.

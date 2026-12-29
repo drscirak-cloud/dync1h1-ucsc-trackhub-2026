@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="badge-pill">Clinician &amp; Geneticist Guide &middot; Plain-Language Glossary &middot; v9.4.21</span>
+        <span class="badge-pill">Clinician &amp; Geneticist Guide &middot; Plain-Language Glossary &middot; v9.5.0</span>
         <h1>How to Use the <em>DYNC1H1</em> Research Atlas Alongside Clinical Variant Curation</h1>
         <p class="subtitle">
           A practical guide to reading gene-level ACMG/AMP calibrator divergence, avoiding population-absent BP4 over-downgrading, interpreting two-state homodimer structural scores, and navigating cortical malformation, LoF, and splicing ceilings.
@@ -58,21 +58,21 @@
           <span class="tag tag-amber">Layer 1 &middot; ACMG/AMP Calibrator Audit</span>
           <h3>8 Calibrators &amp; AC = 0 BP4 Policies</h3>
           <p>
-            Across 2,085 unresolved missense alleles, seven gene-level calibrators span <strong>301</strong> AlphaMissense moderate pathogenic calls (14.4%) vs. <strong>204</strong> (9.8%) for REVEL (<strong>301</strong> vs. <strong>480</strong> [23.0%] including conservative genome-wide REVEL). Among 157 absent controls, PredictMD and fixed-window W = 50 exceed the 0.416 local benign Supporting limit above 0.169 across both Katz and boundary-valid Koopman (1984) score bounds; Policy 2 (capping &gt;0.099 at &minus;1) cuts negative two-criterion sums from 370 (PredictMD) and 384 (Exact) to 96, whereas Policy 3 (blanket &minus;1 cap) yields 0 negative sums. Under Koopman score intervals, a zero-false-positive absent-allele oracle reaches <code>8.76 &gt; 5.79</code> (vs. Haldane-Katz <code>4.40</code>), while observed AlphaMissense &ge;0.906 fails (<code>3.39</code>) due to 2/21 absent benign false positives.
+            Across 2,175 unresolved missense alleles, seven gene-level calibrators span <strong>301</strong> AlphaMissense moderate pathogenic calls (14.4%) vs. <strong>204</strong> (9.8%) for REVEL (<strong>301</strong> vs. <strong>480</strong> [23.0%] including conservative genome-wide REVEL). Among 157 absent controls, PredictMD and fixed-window W = 50 exceed the 0.416 local benign Supporting limit above 0.169 across both Katz and boundary-valid Koopman (1984) score bounds; Policy 2 (capping &gt;0.099 at &minus;1) cuts negative two-criterion sums from 370 (PredictMD) and 384 (Exact) to 96, whereas Policy 3 (blanket &minus;1 cap) yields 0 negative sums. Under Koopman score intervals, a zero-false-positive absent-allele oracle reaches <code>8.76 &gt; 5.79</code> (vs. Haldane-Katz <code>4.40</code>), while observed AlphaMissense &ge;0.906 fails (<code>3.39</code>) due to 2/21 absent benign false positives.
           </p>
         </article>
         <article class="guide-card">
           <span class="tag tag-teal">Layer 2 &middot; Dynein Structure &amp; LOCO</span>
           <h3>Four-Model Integrative Ensemble</h3>
           <p>
-            Pairing the native dynein structural score (across autoinhibited phi-particle and activated DDA-LIS1 states) with 31-codon leave-one-codon-out (LOCO) depletion and five missense predictors achieves AUROC <strong>0.9882</strong> across 360 controls (vs. 0.9773 AlphaMissense, 0.9598 REVEL; symmetric 50-group 3D-contact-union CV <strong>0.9869</strong>; 19-group joint 30-AA &cup; 3D-CV <strong>0.9875</strong>; research score uncalibrated for ACMG/AMP).
+            Pairing the native dynein structural score (across autoinhibited phi-particle and activated DDA-LIS1 states) with 31-codon leave-one-codon-out (LOCO) depletion and five missense predictors achieves AUROC <strong>0.9862</strong> across 368 controls (vs. 0.9762 AlphaMissense, 0.9594 REVEL; symmetric 52-group 3D-contact-union CV <strong>0.9869</strong>; 19-group joint 30-AA &cup; 3D-CV <strong>0.9875</strong>; research score uncalibrated for ACMG/AMP).
           </p>
         </article>
         <article class="guide-card">
           <span class="tag tag-violet">Layer 3 &middot; Phenotype, LoF &amp; AlphaGenome 2 RNA</span>
           <h3>MCD Gradient, ClinGen HI = 0 &amp; Paired RNA Splicing</h3>
           <p>
-            Reported MCD concentrates in Motor/Stalk vs. Tail/Dimerization (28/32 vs. 17/52, OR 14.41; confirmed &ge;1-star P/LP OR 23.07), while variant-level structural gains reflect unconfirmed literature entries. Canonical MANE LoF analysis aligns with ClinGen HI = 0 (112 gnomAD LoFs vs. 15 ClinVar PTVs), and paired AlphaGenome 2 across 486 missense alleles flags in-frame cryptic tail deletions (<code>p.Met466Val</code>, <code>p.Ile353Val</code>, <code>p.Ala356Val</code> [AM 0.961]) and canonical donor loss (<code>p.Lys1514Arg</code>, 39.6 pp, E21&ndash;E22 &minus;20.8%), alongside population-observed in-frame hits (<code>p.Ala3953Val</code> AC = 8, <code>p.Val3935Met</code> AC = 5), while staying flat on RT-PCR-positive <code>c.8343+5G&gt;A</code> (0.0088&ndash;0.0539%).
+            Reported MCD concentrates in Motor/Stalk vs. Tail/Dimerization (28/32 vs. 17/52, OR 14.41; confirmed &ge;1-star P/LP OR 23.07), while variant-level structural gains reflect unconfirmed literature entries. Canonical MANE LoF analysis aligns with ClinGen HI = 0 (112 gnomAD LoFs vs. 18 ClinVar PTVs), and paired AlphaGenome 2 across 497 missense alleles flags in-frame cryptic tail deletions (<code>p.Met466Val</code>, <code>p.Ile353Val</code>, <code>p.Ala356Val</code> [AM 0.961]) and canonical donor loss (<code>p.Lys1514Arg</code>, 39.6 pp, E21&ndash;E22 &minus;20.8%), alongside population-observed in-frame hits (<code>p.Ala3953Val</code> AC = 8, <code>p.Val3935Met</code> AC = 5), while staying flat on RT-PCR-positive <code>c.8343+5G&gt;A</code> (0.0088&ndash;0.0539%).
           </p>
         </article>
       </div>
@@ -83,7 +83,7 @@
       <ol class="step-list">
         <li>
           <strong>Step 1: Search the variant in Variant Lookup.</strong>
-          Enter the protein change (<code>p.His306Arg</code> or <code>H306R</code>), coding change (<code>c.917A&gt;G</code>), GRCh38 coordinate, or codon in the <a href="index.html">Variant Lookup (4,386)</a> tab. For intronic splicing or truncating sentinels (<code>c.8343+5G&gt;A</code>, <code>p.Arg2492Ter</code>), open the <a href="index.html?tab=lof">LoF, Splicing &amp; UCSC Hub</a> tab.
+          Enter the protein change (<code>p.His306Arg</code> or <code>H306R</code>), coding change (<code>c.917A&gt;G</code>), GRCh38 coordinate, or codon in the <a href="index.html">Variant Lookup (4,435)</a> tab. For intronic splicing or truncating sentinels (<code>c.8343+5G&gt;A</code>, <code>p.Arg2492Ter</code>), open the <a href="index.html?tab=lof">LoF, Splicing &amp; UCSC Hub</a> tab.
         </li>
         <li>
           <strong>Step 2: Inspect calibrator agreement and BP4 Policy 1 vs. Policy 2.</strong>
@@ -146,7 +146,7 @@
         <article class="guide-card">
           <h3>Important Boundaries (Research Resource Only)</h3>
           <ul class="clean-list">
-            <li><strong>Not an ACMG/AMP clinical classifier for the integrative ensemble:</strong> Ensemble outputs are continuous research scores evaluated internally on 360 controls; prospective independent validation is required before assigning clinical PP3/BP4 cutoffs to the ensemble.</li>
+            <li><strong>Not an ACMG/AMP clinical classifier for the integrative ensemble:</strong> Ensemble outputs are continuous research scores evaluated internally on 368 controls; prospective independent validation is required before assigning clinical PP3/BP4 cutoffs to the ensemble.</li>
             <li><strong>Missing normal brain MRI documentation:</strong> Zero of 46 purely neuromuscular records in Table S12 documented an explicit normal individual brain MRI; domain odds ratios measure reported variant-level presentations.</li>
             <li><strong>Sparse AC = 0 benign controls:</strong> Only 21 benign benchmark controls had <code>AC = 0</code>, limiting precision on both the benign and pathogenic extremes in absent alleles.</li>
             <li><strong>Stored scores only:</strong> Eight multinucleotide substitutions lack dbNSFP predictors, and novel uncataloged variants are not scored on the fly.</li>
@@ -171,11 +171,11 @@
       <div id="glossary-list" class="glossary-grid">
         <article class="glossary-item" id="term-ac0" data-keywords="ac=0 absent gnomad spectrum effect likelihood ratio">
           <h3>AC = 0 (Population-Absent Stratum)</h3>
-          <p>Variants with allele count zero in gnomAD v4.1 (157 reference controls: 136 P/LP and 21 B/LB; 1,113 unresolved VUS/Conflicting). Because most benign controls are observed in population databases, conditioning on <code>AC = 0</code> sharply reduces benign counts and changes local likelihood-ratio precision relative to full-cohort estimates.</p>
+          <p>Variants with allele count zero in gnomAD v4.1 (157 reference controls: 136 P/LP and 21 B/LB; 1,160 unresolved VUS/Conflicting). Because most benign controls are observed in population databases, conditioning on <code>AC = 0</code> sharply reduces benign counts and changes local likelihood-ratio precision relative to full-cohort estimates.</p>
         </article>
         <article class="glossary-item" id="term-calibrators" data-keywords="acmgscaler predictmd platt skew-normal pejaver w=50 calibrator pp3 bp4">
           <h3>ACMG/AMP Gene-Level Calibrators</h3>
-          <p>Statistical frameworks translating continuous predictor scores into discrete Bayesian evidence weights (Supporting &plusmn;1, Moderate &plusmn;2, Strong &plusmn;4 Tavtigian points). This atlas compares Genome-Wide cutoffs (Pejaver 2022, Bergquist 2025), PredictMD (hierarchical Platt / MixSkewNorm), Matched Platt, Logit-SkewNorm, <code>acmgscaler</code> (Exact, 86-Cluster, Logit-Cluster), and Pejaver fixed-window W = 50.</p>
+          <p>Statistical frameworks translating continuous predictor scores into discrete Bayesian evidence weights (Supporting &plusmn;1, Moderate &plusmn;2, Strong &plusmn;4 Tavtigian points). This atlas compares Genome-Wide cutoffs (Pejaver 2022, Bergquist 2025), PredictMD (hierarchical Platt / MixSkewNorm), Matched Platt, Logit-SkewNorm, <code>acmgscaler</code> (Exact, 89-Cluster, Logit-Cluster), and Pejaver fixed-window W = 50.</p>
         </article>
         <article class="glossary-item" id="term-bergquist" data-keywords="bergquist +3 point strong 0.972 0.990 alphamissense">
           <h3>Bergquist +3-Point Tier (AlphaMissense 0.972 to &lt;0.990)</h3>
@@ -183,11 +183,11 @@
         </article>
         <article class="glossary-item" id="term-policies" data-keywords="bp4 policy 1 policy 2 policy 3 pm2 tavtigian points downgrade cap">
           <h3>BP4 Scoring Policies 1, 2, and 3</h3>
-          <p>Three explicit rules modeling PM2 Supporting (+1) paired with BP4 across 1,113 absent unresolved alleles: <strong>Policy 1 (Uncapped)</strong> allows &minus;2 Moderate across expanded gene-level bands (370 PredictMD, 384 Exact negative sums); <strong>Policy 2 (Extension Cap)</strong> retains &minus;2 only at genome-wide &le;0.099 and caps higher eligible scores at &minus;1 (96 negative sums); <strong>Policy 3 (Blanket Cap)</strong> limits every BP4 call to &minus;1 (0 negative sums).</p>
+          <p>Three explicit rules modeling PM2 Supporting (+1) paired with BP4 across 1,160 absent unresolved alleles: <strong>Policy 1 (Uncapped)</strong> allows &minus;2 Moderate across expanded gene-level bands (389 PredictMD, 403 Exact negative sums); <strong>Policy 2 (Extension Cap)</strong> retains &minus;2 only at genome-wide &le;0.099 and caps higher eligible scores at &minus;1 (96 negative sums); <strong>Policy 3 (Blanket Cap)</strong> limits every BP4 call to &minus;1 (0 negative sums).</p>
         </article>
         <article class="glossary-item" id="term-hi0" data-keywords="clingen hi haploinsufficiency score 0 lof ptv pvs1 3n nmd">
           <h3>ClinGen Haploinsufficiency (HI) Score 0</h3>
-          <p>Indicates that haploinsufficiency is unestablished as a primary disease mechanism for dominant <em>DYNC1H1</em> disorders. Consistent with HI = 0, 112 distinct MANE Select gnomAD v4.1 PASS HC-LOFTEE variants (166 allele copies) overlap 15 ClinVar truncations in 3n exon phase (P = 0.171 / disjoint 0.252) and domain distribution, requiring case-level PVS1 assessment.</p>
+          <p>Indicates that haploinsufficiency is unestablished as a primary disease mechanism for dominant <em>DYNC1H1</em> disorders. Consistent with HI = 0, 112 distinct MANE Select gnomAD v4.1 PASS HC-LOFTEE variants (166 allele copies) overlap 18 ClinVar truncations in 3n exon phase (P = 0.171 / disjoint 0.252) and domain distribution, requiring case-level PVS1 assessment.</p>
         </article>
         <article class="glossary-item" id="term-loco" data-keywords="loco leave-one-codon-out regional constraint rmc depletion gnomad">
           <h3>LOCO (31-Codon Leave-One-Codon-Out Missense Depletion)</h3>
@@ -211,14 +211,14 @@
         </article>
         <article class="glossary-item" id="term-stage1c" data-keywords="ensemble baseline dynein structure integrative model determinism">
           <h3>Four-Model Integrative Ensemble &amp; Dynein Structural Score</h3>
-          <p>Deterministic four-model ensemble uniting the native <strong>dynein structural score</strong>, 31-codon LOCO depletion, and five missense predictors (AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC). Achieves AUROC <strong>0.9882</strong> overall (log loss 0.1422 vs. 0.1668 baseline integrative model, improved in 60/86 groups; AC = 0 AUROC 0.9772 vs. 0.9800 baseline).</p>
+          <p>Deterministic four-model ensemble uniting the native <strong>dynein structural score</strong>, 31-codon LOCO depletion, and five missense predictors (AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC). Achieves AUROC <strong>0.9862</strong> overall (log loss 0.1505 vs. 0.1668 baseline integrative model, improved in 60/89 groups; AC = 0 AUROC 0.9752 vs. 0.9782 baseline).</p>
         </article>
       </div>
     </section>
     <section id="collaboration" class="guide-section">
       <h2>6. Scientific &amp; Clinical Collaboration on Uncertain <em>DYNC1H1</em> Variants</h2>
       <p>
-        We welcome academic and clinical collaborations with clinicians, clinical geneticists, diagnostic laboratories, and functional genomics groups evaluating unresolved <em>DYNC1H1</em> variants of uncertain significance (VUS), novel coding or splice-region substitutions not yet cataloged in the 4,386-allele atlas, discordant neuromuscular versus cortical malformation cases, or candidates for RNA and minigene validation.
+        We welcome academic and clinical collaborations with clinicians, clinical geneticists, diagnostic laboratories, and functional genomics groups evaluating unresolved <em>DYNC1H1</em> variants of uncertain significance (VUS), novel coding or splice-region substitutions not yet cataloged in the 4,435-allele atlas, discordant neuromuscular versus cortical malformation cases, or candidates for RNA and minigene validation.
       </p>
       <div class="two-col-grid">
         <article class="guide-card">
@@ -246,7 +246,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <strong>DYNC1H1 Clinician &amp; Geneticist Guide (v9.4.21)</strong> &middot;
+      <strong>DYNC1H1 Clinician &amp; Geneticist Guide (v9.5.0)</strong> &middot;
       Sebahattin Cirak, MD (ORCID 0009-0001-1011-2618, <code>sebahattin.cirak@uni-ulm.de</code>) &middot;
       Ulm University Medical Center &amp; DZKJ &middot; Research Resource Only.
     </div>

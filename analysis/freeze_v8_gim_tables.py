@@ -175,11 +175,11 @@ def main() -> None:
     t1_df = pd.DataFrame({
         "predictor": t1_raw["predictor"],
         "category": t1_raw["category"],
-        "auroc_all360": t1_raw["auroc"].round(4),
+        "auroc_all368": t1_raw["auroc"].round(4),
         "auroc_ci95_lo": t1_raw["auroc_ci95_lo"].round(4),
         "auroc_ci95_hi": t1_raw["auroc_ci95_hi"].round(4),
-        "auroc_2star_n90": t1_raw["auroc_2star_n90"].round(4),
-        "auroc_v2v3_absent_25B": t1_raw["v2v3_absent_benign_auroc"].round(4),
+        "auroc_2star_n91": t1_raw["auroc_2star_n90"].round(4),
+        "auroc_v2v3_absent_26B": t1_raw["v2v3_absent_benign_auroc"].round(4),
         "auroc_ac0_21B": t1_raw["ac0_auroc"].round(4),
         "insample_sens_at_95p4_spec_pct": (100.0 * t1_raw["sens_95p4"]).round(1),
         "insample_ppv_95p4_prior_0p0441_pct": (100.0 * t1_raw["ppv_95p4"]).round(1),
@@ -199,6 +199,79 @@ def main() -> None:
     # =========================================================================
     # MAIN TABLE 2: Streamlined Multi-Method Calibration & Clinical Safety Audit
     # =========================================================================
+    s19a_raw = pd.read_csv(_resolve_in(IN_DIR, "Table_S19A_v7_ThreeMethod_Calibration_Comparison.csv"))
+
+    def _s19_v(pred: str, method: str, col: str) -> float | None:
+        sub = s19a_raw[(s19a_raw["predictor"] == pred) & (s19a_raw["regime"] == "Full_n368") & (s19a_raw["method"] == method)]
+        assert len(sub) == 1, f"Missing s19a Full_n368 row for {pred}/{method}"
+        v = sub.iloc[0][col]
+        return None if pd.isna(v) else round(float(v), 4)
+
+    n_bm = int(len(bm))
+    n_p_bm = int(np.sum(y_bm == 1))
+    n_b_bm = int(np.sum(y_bm == 0))
+    n_vus = int(len(vus_2085))
+    n_vus_ac0 = int(np.sum(vus_ac0))
+    n_vus_acgt0 = int(np.sum(~vus_ac0))
+    n_p_ac0 = int(sm["analysis3_gnomad_v2v3_benign_leakage_audit"]["subgroup_performance"]["AlphaMissense"]["gnomad_v4_ac0"]["n_p"])
+    n_b_ac0 = int(sm["analysis3_gnomad_v2v3_benign_leakage_audit"]["subgroup_performance"]["AlphaMissense"]["gnomad_v4_ac0"]["n_b"])
+    am_ex_mod, am_ex_str, am_ex_bp4_sup, am_ex_bp4_mod = (
+        _s19_v("AlphaMissense", "acmgscaler_Exact_0p0441", "pp3_mod"),
+        _s19_v("AlphaMissense", "acmgscaler_Exact_0p0441", "pp3_str"),
+        _s19_v("AlphaMissense", "acmgscaler_Exact_0p0441", "bp4_sup"),
+        _s19_v("AlphaMissense", "acmgscaler_Exact_0p0441", "bp4_mod"),
+    )
+    am_cl_mod, am_cl_bp4_sup, am_cl_bp4_mod = (
+        _s19_v("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    am_lg_mod, am_lg_str, am_lg_bp4_sup, am_lg_bp4_mod = (
+        _s19_v("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_str"),
+        _s19_v("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    am_w50_mod, am_w50_sup, am_w50_bp4_sup, am_w50_bp4_mod = (
+        _s19_v("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_sup"),
+        _s19_v("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    rv_ex_mod, rv_ex_str, rv_ex_bp4_sup, rv_ex_bp4_mod = (
+        _s19_v("REVEL", "acmgscaler_Exact_0p0441", "pp3_mod"),
+        _s19_v("REVEL", "acmgscaler_Exact_0p0441", "pp3_str"),
+        _s19_v("REVEL", "acmgscaler_Exact_0p0441", "bp4_sup"),
+        _s19_v("REVEL", "acmgscaler_Exact_0p0441", "bp4_mod"),
+    )
+    rv_cl_mod, rv_cl_str, rv_cl_bp4_sup, rv_cl_bp4_mod = (
+        _s19_v("REVEL", "acmgscaler_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("REVEL", "acmgscaler_CompBoot5pct_0p0441", "pp3_str"),
+        _s19_v("REVEL", "acmgscaler_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("REVEL", "acmgscaler_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    rv_lg_mod, rv_lg_str, rv_lg_bp4_sup, rv_lg_bp4_mod = (
+        _s19_v("REVEL", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("REVEL", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_str"),
+        _s19_v("REVEL", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("REVEL", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    rv_w50_mod, rv_w50_bp4_sup, rv_w50_bp4_mod = (
+        _s19_v("REVEL", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("REVEL", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("REVEL", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    bd_w50_mod, bd_w50_bp4_sup, bd_w50_bp4_mod = (
+        _s19_v("BayesDel_noAF", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("BayesDel_noAF", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("BayesDel_noAF", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+    mpc_w50_mod, mpc_w50_bp4_sup, mpc_w50_bp4_mod = (
+        _s19_v("MPC", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod"),
+        _s19_v("MPC", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_sup"),
+        _s19_v("MPC", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_mod"),
+    )
+
     func_map = {r["regime"]: r for r in sm["analysis4_cleaned_functional_hoang_and_marzo_n14"]["functional_regime_sensitivity"]}
     mc = sm["analysis1_matched_calibration_and_asymmetric_priors"]["tools"]
 
@@ -248,17 +321,17 @@ def main() -> None:
             "pp3_str_cutoff": pp3_str,
             "bp4_sup_cutoff": bp4_sup,
             "bp4_mod_cutoff": bp4_mod,
-            "bench_mod_p_of_141": p_mod,
-            "bench_mod_b_of_219": b_mod,
-            "bp4_pathogenic_sup_of_141": p_bp4_sup,
-            "bp4_pathogenic_mod_of_141": p_bp4_mod,
-            "bp4_benign_recall_of_219": b_bp4_sup,
-            "vus_mod_plus_of_2085": vus_mod,
-            "vus_bp4_any_of_2085": vus_bp4_any,
-            "ac0_vus_net_le_m1_collapsed_uncapped": vus_ac0_lb_uncapped,
-            "ac0_vus_net_le_m1_primary_ext_cap": vus_ac0_lb_ext_cap,
-            "ac0_vus_net_le_m1_sens_blanket_cap": 0,
-            "hoang_disjoint_of_4": f.get("hoang_strict_disjoint4", ""),
+            "bench_mod_p_of_145": p_mod,
+            "bench_mod_b_of_223": b_mod,
+            "bp4_pathogenic_sup_of_145": p_bp4_sup,
+            "bp4_pathogenic_mod_of_145": p_bp4_mod,
+            "bp4_benign_recall_of_223": b_bp4_sup,
+            "unresolved_mod_plus_of_2175": vus_mod,
+            "unresolved_bp4_any_of_2175": vus_bp4_any,
+            "ac0_unresolved_net_le_m1_collapsed_uncapped": vus_ac0_lb_uncapped,
+            "ac0_unresolved_net_le_m1_primary_ext_cap": vus_ac0_lb_ext_cap,
+            "ac0_unresolved_net_le_m1_sens_blanket_cap": 0,
+            "hoang_disjoint_of_3": f.get("hoang_strict_disjoint4", ""),
             "hoang_all_of_12": f.get("hoang_all12", ""),
             "marzo_disjoint_of_4": f.get("marzo_strict_disjoint4", ""),
             "marzo_out_of_bm_of_5": f.get("marzo_out_bm5", ""),
@@ -276,26 +349,26 @@ def main() -> None:
     t2_rows = [
         build_t2_row("AlphaMissense", "Genome-wide (Bergquist 2025; +3pt 0.972, ref. ceiling)", "ext_alphamissense", 0.9060, 0.9900, 0.1690, 0.0990, "AlphaMissense_GW_Mod (>=0.9060)"),
         build_t2_row("AlphaMissense", "PredictMD live API (Platt; hierarchical prior)", "ext_alphamissense", 0.9289, None, 0.4928, 0.3630, "AlphaMissense_PredictMD (>=0.9289)"),
-        build_t2_row("AlphaMissense", "Matched Platt (n=360, prior 0.0441)", "ext_alphamissense", _round_opt(am_pl["pp3_mod"], 4), _round_opt(am_pl["pp3_str"], 4), _round_opt(am_pl["bp4_sup"], 4), _round_opt(am_pl["bp4_mod"], 4), "AlphaMissense_MatchedPlatt_0p0441"),
-        build_t2_row("AlphaMissense", "Matched Logit-SkewNorm (n=360, prior 0.0441)", "ext_alphamissense", _round_opt(am_sk["pp3_mod"], 4), _round_opt(am_sk["pp3_str"], 4), _round_opt(am_sk["bp4_sup"], 4), _round_opt(am_sk["bp4_mod"], 4), "AlphaMissense_MatchedSkew_0p0441"),
-        build_t2_row("AlphaMissense", "acmgscaler Exact (Conover median CI)", "ext_alphamissense", 0.8652, 0.9807, 0.6416, 0.3861, "AlphaMissense_acmgscaler_Exact (>=0.8652)"),
-        build_t2_row("AlphaMissense", "acmgscaler 86-Cluster 5%/95%", "ext_alphamissense", 0.8871, None, 0.4251, 0.2747, "AlphaMissense_acmgscaler_86Cl (>=0.8871)"),
-        build_t2_row("AlphaMissense", "acmgscaler Logit-Cluster 5%/95%", "ext_alphamissense", 0.9648, 0.9938, 0.4601, 0.2473, "AlphaMissense_acmgscaler_Logit (>=0.9648)"),
-        build_t2_row("AlphaMissense", "Pejaver fixed-window W=50", "ext_alphamissense", 0.9774, None, 0.3550, 0.0990, "AlphaMissense_Pejaver_W50 (>=0.9774)"),
+        build_t2_row("AlphaMissense", f"Matched Platt (n={n_bm}, prior 0.0441)", "ext_alphamissense", _round_opt(am_pl["pp3_mod"], 4), _round_opt(am_pl["pp3_str"], 4), _round_opt(am_pl["bp4_sup"], 4), _round_opt(am_pl["bp4_mod"], 4), "AlphaMissense_MatchedPlatt_0p0441"),
+        build_t2_row("AlphaMissense", f"Matched Logit-SkewNorm (n={n_bm}, prior 0.0441)", "ext_alphamissense", _round_opt(am_sk["pp3_mod"], 4), _round_opt(am_sk["pp3_str"], 4), _round_opt(am_sk["bp4_sup"], 4), _round_opt(am_sk["bp4_mod"], 4), "AlphaMissense_MatchedSkew_0p0441"),
+        build_t2_row("AlphaMissense", "acmgscaler Exact (Conover median CI)", "ext_alphamissense", am_ex_mod, am_ex_str, am_ex_bp4_sup, am_ex_bp4_mod, f"AlphaMissense_acmgscaler_Exact (>={am_ex_mod:.4f})"),
+        build_t2_row("AlphaMissense", "acmgscaler 89-Cluster 5%/95%", "ext_alphamissense", am_cl_mod, None, am_cl_bp4_sup, am_cl_bp4_mod, f"AlphaMissense_acmgscaler_89Cl (>={am_cl_mod:.4f})"),
+        build_t2_row("AlphaMissense", "acmgscaler Logit-Cluster 5%/95%", "ext_alphamissense", am_lg_mod, am_lg_str, am_lg_bp4_sup, am_lg_bp4_mod, f"AlphaMissense_acmgscaler_Logit (>={am_lg_mod:.4f})"),
+        build_t2_row("AlphaMissense", "Pejaver fixed-window W=50", "ext_alphamissense", am_w50_mod, None, am_w50_bp4_sup, am_w50_bp4_mod, f"AlphaMissense_Pejaver_W50 (>={am_w50_mod:.4f})"),
         build_t2_row("REVEL", "Genome-wide (Pejaver 2022)", "ext_revel", 0.7730, 0.9320, 0.2900, 0.1830, "REVEL_GW_Mod (>=0.7730)"),
         build_t2_row("REVEL", "PredictMD live API (MixSkewNorm; hierarchical prior)", "ext_revel", 0.4899, None, 0.3103, 0.2561, "REVEL_PredictMD (>=0.4899)"),
-        build_t2_row("REVEL", "Matched Platt (n=360, prior 0.0441)", "ext_revel", _round_opt(rev_pl["pp3_mod"], 4), _round_opt(rev_pl["pp3_str"], 4), _round_opt(rev_pl["bp4_sup"], 4), _round_opt(rev_pl["bp4_mod"], 4), "REVEL_MatchedPlatt_0p0441"),
-        build_t2_row("REVEL", "Matched Logit-SkewNorm (n=360, prior 0.0441)", "ext_revel", _round_opt(rev_sk["pp3_mod"], 4), _round_opt(rev_sk["pp3_str"], 4), _round_opt(rev_sk["bp4_sup"], 4), _round_opt(rev_sk["bp4_mod"], 4), "REVEL_MatchedSkew_0p0441"),
-        build_t2_row("REVEL", "acmgscaler Exact (Conover median CI)", "ext_revel", 0.4852, 0.7757, 0.3139, 0.2648, "REVEL_acmgscaler_Exact (>=0.4852)"),
-        build_t2_row("REVEL", "acmgscaler 86-Cluster 5%/95%", "ext_revel", 0.5186, 0.8097, 0.2956, 0.2417, "REVEL_acmgscaler_86Cl (>=0.5186)"),
-        build_t2_row("REVEL", "acmgscaler Logit-Cluster 5%/95%", "ext_revel", 0.5399, 0.8179, 0.2865, 0.2253, "REVEL_acmgscaler_Logit (>=0.5399)"),
-        build_t2_row("REVEL", "Pejaver fixed-window W=50", "ext_revel", 0.5470, None, 0.2870, 0.1950, "REVEL_Pejaver_W50 (>=0.5470)"),
+        build_t2_row("REVEL", f"Matched Platt (n={n_bm}, prior 0.0441)", "ext_revel", _round_opt(rev_pl["pp3_mod"], 4), _round_opt(rev_pl["pp3_str"], 4), _round_opt(rev_pl["bp4_sup"], 4), _round_opt(rev_pl["bp4_mod"], 4), "REVEL_MatchedPlatt_0p0441"),
+        build_t2_row("REVEL", f"Matched Logit-SkewNorm (n={n_bm}, prior 0.0441)", "ext_revel", _round_opt(rev_sk["pp3_mod"], 4), _round_opt(rev_sk["pp3_str"], 4), _round_opt(rev_sk["bp4_sup"], 4), _round_opt(rev_sk["bp4_mod"], 4), "REVEL_MatchedSkew_0p0441"),
+        build_t2_row("REVEL", "acmgscaler Exact (Conover median CI)", "ext_revel", rv_ex_mod, rv_ex_str, rv_ex_bp4_sup, rv_ex_bp4_mod, f"REVEL_acmgscaler_Exact (>={rv_ex_mod:.4f})"),
+        build_t2_row("REVEL", "acmgscaler 89-Cluster 5%/95%", "ext_revel", rv_cl_mod, rv_cl_str, rv_cl_bp4_sup, rv_cl_bp4_mod, f"REVEL_acmgscaler_89Cl (>={rv_cl_mod:.4f})"),
+        build_t2_row("REVEL", "acmgscaler Logit-Cluster 5%/95%", "ext_revel", rv_lg_mod, rv_lg_str, rv_lg_bp4_sup, rv_lg_bp4_mod, f"REVEL_acmgscaler_Logit (>={rv_lg_mod:.4f})"),
+        build_t2_row("REVEL", "Pejaver fixed-window W=50", "ext_revel", rv_w50_mod, None, rv_w50_bp4_sup, rv_w50_bp4_mod, f"REVEL_Pejaver_W50 (>={rv_w50_mod:.4f})"),
         build_t2_row("BayesDel-noAF", "Genome-wide (Pejaver 2022)", "ext_bayesdel_noaf", 0.2700, 0.5000, -0.1800, -0.3600, "BayesDel_noAF_GW (>=0.2700)"),
-        build_t2_row("BayesDel-noAF", "Matched Platt (n=360, prior 0.0441)", "ext_bayesdel_noaf", _round_opt(bd_pl["pp3_mod"], 4), _round_opt(bd_pl["pp3_str"], 4), _round_opt(bd_pl["bp4_sup"], 4), _round_opt(bd_pl["bp4_mod"], 4), "BayesDel_noAF_MatchedPlatt_0p0441"),
-        build_t2_row("BayesDel-noAF", "Pejaver fixed-window W=50", "ext_bayesdel_noaf", 0.2002, None, -0.2125, -0.2812, "BayesDel_noAF_W50 (>=0.2002)"),
+        build_t2_row("BayesDel-noAF", f"Matched Platt (n={n_bm}, prior 0.0441)", "ext_bayesdel_noaf", _round_opt(bd_pl["pp3_mod"], 4), _round_opt(bd_pl["pp3_str"], 4), _round_opt(bd_pl["bp4_sup"], 4), _round_opt(bd_pl["bp4_mod"], 4), "BayesDel_noAF_MatchedPlatt_0p0441"),
+        build_t2_row("BayesDel-noAF", "Pejaver fixed-window W=50", "ext_bayesdel_noaf", bd_w50_mod, None, bd_w50_bp4_sup, bd_w50_bp4_mod, f"BayesDel_noAF_W50 (>={bd_w50_mod:.4f})"),
         build_t2_row("MPC", "Genome-wide (Pejaver 2022)", "ext_mpc", 1.8280, None, None, None, "MPC_GW (>=1.8280)"),
-        build_t2_row("MPC", "Matched Platt (n=360, prior 0.0441)", "ext_mpc", _round_opt(mpc_pl["pp3_mod"], 4), _round_opt(mpc_pl["pp3_str"], 4), _round_opt(mpc_pl["bp4_sup"], 4), _round_opt(mpc_pl["bp4_mod"], 4), ""),
-        build_t2_row("MPC", "Pejaver fixed-window W=50", "ext_mpc", 2.6908, None, 1.4292, 1.2618, "MPC_W50 (>=2.6908)"),
+        build_t2_row("MPC", f"Matched Platt (n={n_bm}, prior 0.0441)", "ext_mpc", _round_opt(mpc_pl["pp3_mod"], 4), _round_opt(mpc_pl["pp3_str"], 4), _round_opt(mpc_pl["bp4_sup"], 4), _round_opt(mpc_pl["bp4_mod"], 4), ""),
+        build_t2_row("MPC", "Pejaver fixed-window W=50", "ext_mpc", mpc_w50_mod, None, mpc_w50_bp4_sup, mpc_w50_bp4_mod, f"MPC_W50 (>={mpc_w50_mod:.4f})"),
     ]
     # Add exact functional counts for MPC Matched Platt
     s11_mot = pd.read_csv(_resolve_in(IN_DIR, "Table_S11_Hoang2017_SingleMolecule_Validation.csv"))
@@ -309,7 +382,7 @@ def main() -> None:
     m14_dmin = np.array([int(np.min(np.abs(bm_aa_arr - int(a)))) for a in s17_14["aa_pos"].astype(int)], dtype=int)
     m14_disj_mask = m14_out_mask.to_numpy() & (m14_dmin > 5)
     t2_rows[-2]["hoang_all_of_12"] = int((s11_mot["ext_mpc"] >= mpc_p_cut).sum())
-    t2_rows[-2]["hoang_disjoint_of_4"] = int(((s11_mot["ext_mpc"] >= mpc_p_cut) & s11_mot["benchmark_membership"].str.startswith("Out_of_Benchmark_Disjoint")).sum())
+    t2_rows[-2]["hoang_disjoint_of_3"] = int(((s11_mot["ext_mpc"] >= mpc_p_cut) & s11_mot["benchmark_membership"].str.startswith("Out_of_Benchmark_Disjoint")).sum())
     t2_rows[-2]["marzo_cleaned_of_14"] = int((s17_14["MPC"] >= mpc_p_cut).sum())
     t2_rows[-2]["marzo_out_of_bm_of_5"] = int(((s17_14["MPC"] >= mpc_p_cut) & m14_out_mask).sum())
     t2_rows[-2]["marzo_disjoint_of_4"] = int(((s17_14["MPC"] >= mpc_p_cut).to_numpy() & m14_disj_mask).sum())
@@ -341,8 +414,7 @@ def main() -> None:
         "n_clinvar_plp_1star", "n_clinvar_blb_1star", "n_clinvar_vus",
     ]].copy()
 
-    # Table S2: Complete Multi-Method Calibration Matrix (14-column schema with calibration_notes).
-    s19a_raw = pd.read_csv(_resolve_in(IN_DIR, "Table_S19A_v7_ThreeMethod_Calibration_Comparison.csv"))
+    # Table S2: Complete Multi-Method Calibration Matrix (16-column schema with calibration_notes).
     ts2_base = s19a_raw[
         (~s19a_raw["predictor"].astype(str).str.contains(r"Compact|Track\s*1A|Track1A", case=False, na=False, regex=True))
         & (~s19a_raw["method"].astype(str).str.contains("prior0p10", case=False, na=False))
@@ -357,34 +429,45 @@ def main() -> None:
         lambda r: (
             "Frozen_upstream_API_reference_input"
             if "PredictMD" in str(r["method"]) or "PredictMD" in str(r["regime"])
-            else "Frozen_upstream_seed_table_input"
+            else "Re_estimated_in_code_offline"
         ),
         axis=1,
     )
     ts2_base["calibration_notes"] = ts2_base.apply(
         lambda r: (
-            "Imported from archived PredictMD API JSON (2026-12-05; ClinVar Jan 2025 upstream cohort and internal hierarchical gene/Pfam prior, not fixed at 0.0441); see Matched_Platt / Matched_LogitSkewNorm rows below for in-code re-estimated matched n=360 prior=0.0441 fits."
+            f"Imported from archived PredictMD API JSON (2026-12-05; ClinVar Jan 2025 upstream cohort and internal hierarchical gene/Pfam prior, not fixed at 0.0441); see Matched_Platt / Matched_LogitSkewNorm rows below for in-code re-estimated matched n={n_bm} prior=0.0441 fits."
             if "PredictMD" in str(r["method"]) or "PredictMD" in str(r["regime"])
             else (
-                "Imported from frozen upstream seed table generated by deterministic Python port of acmgscaler (Badonyi & Marsh 2025; n_boot=1,000, seed=42, 1,024-point grid, bw.bcv KDE, MAD lambda, PAV isotonic). Exact uses variant-level bootstrap + Conover 95% median CI; 86-Cluster uses 86-component cluster bootstrap + 5th/95th percentiles, which shifts both bounds and bootstrap-median point estimates slightly."
+                "Re-estimated in code using deterministic Python port of acmgscaler (Badonyi & Marsh 2025; n_boot=1,000, seed=42, 1,024-point grid, bw.bcv KDE, MAD lambda, PAV isotonic). Exact uses variant-level bootstrap + Conover 95% median CI; 89-Cluster uses 89-component cluster bootstrap + 5th/95th percentiles, which shifts both bounds and bootstrap-median point estimates slightly."
                 if "acmgscaler" in str(r["method"])
-                else "Imported from frozen upstream seed table (Pejaver W=50 local posterior with 86-component bootstrap 5% LCB at prior=0.0441; seed=42); see Table S3 for prior sensitivity (0.0441, 0.10, 0.253)."
+                else "Re-estimated in code (Pejaver W=50 local posterior with 89-component bootstrap 5% LCB at prior=0.0441; seed=42); see Table S3 for prior sensitivity (0.0441, 0.10, 0.253)."
             )
         ),
         axis=1,
     )
+    disc_s2 = sm["analysis1_calibrator_moderate_discordance"]
+    rdep = disc_s2["raw_vs_logit_model_dependence"]
+    raw_add_am = disc_s2["alphamissense_raw_skewnorm_added_below_exact"]
+    raw_env_am = disc_s2["alphamissense_raw_skewnorm_sensitivity_envelope"]
+    raw_env_rv = disc_s2["revel_raw_skewnorm_sensitivity_envelope"]
+    rv_raw_c = _round_opt(mc["REVEL"]["matched_mixskewnorm_raw_sensitivity"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"], 4)
+    rv_log_c = _round_opt(mc["REVEL"]["matched_mixskewnorm"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"], 4)
+    rv_raw_fp = int(np.sum((bm["ext_revel"].astype(float).to_numpy() >= rv_raw_c) & (y_bm == 0)))
     extra_s2 = []
     for tn in ["AlphaMissense", "REVEL", "BayesDel_noAF", "MPC"]:
-        sk_lbl = "Matched_LogitSkewNorm_86Cluster_0p0441" if tn in {"AlphaMissense", "REVEL"} else "Matched_RawSkewNorm_86Cluster_0p0441"
+        sk_lbl = "Matched_LogitSkewNorm_89Cluster_0p0441" if tn in {"AlphaMissense", "REVEL"} else "Matched_RawSkewNorm_89Cluster_0p0441"
         entries = [
-            ("Matched_Platt_86Cluster_0p0441", "matched_platt", "Re-estimated in code on frozen n=360 (prior 0.0441, 86 bridged components, 1,000 cluster replicates, 5%/95% bounds); isolates estimator choice from cohort/prior differences."),
-            (sk_lbl, "matched_mixskewnorm", "Re-estimated in code on frozen n=360 (prior 0.0441, 86 bridged components, 1,000 cluster replicates): class-conditional skew-normal density ratio (logit-transformed for bounded [0,1] scores) with isotonic monotonization."),
+            ("Matched_Platt_89Cluster_0p0441", "matched_platt", f"Re-estimated in code on repaired n={n_bm} (prior 0.0441, 89 bridged components, 1,000 cluster replicates, 5%/95% bounds); isolates estimator choice from cohort/prior differences."),
+            (sk_lbl, "matched_mixskewnorm", f"Re-estimated in code on repaired n={n_bm} (prior 0.0441, 89 bridged components, 1,000 cluster replicates): class-conditional skew-normal density ratio (logit-transformed for bounded [0,1] scores) with isotonic monotonization."),
         ]
         if "matched_mixskewnorm_raw_sensitivity" in mc[tn]:
             raw_note = (
-                "Re-estimated in code (model-dependence sensitivity): raw-scale [0,1] skew-normal fit without logit transform (admits 127/141 P and 13/219 B vs 108/141 P and 3/219 B on logit scale; widens gene-level range by 107 VUS to 408/2,085)."
+                f"Re-estimated in code (model-dependence sensitivity): raw-scale [0,1] skew-normal fit without logit transform "
+                f"(admits {rdep['am_raw_bench_p']}/{n_p_bm} P and {rdep['am_raw_bench_b']}/{n_b_bm} B vs {rdep['am_logit_bench_p']}/{n_p_bm} P and {rdep['am_logit_bench_b']}/{n_b_bm} B on logit scale; "
+                f"adds {raw_add_am['vus_2085_n']} unresolved alleles [{raw_add_am['vus_only_1812_n']} VUS + {raw_add_am['conflicting_273_n']} Conflicting] below acmgscaler Exact, widening gene-level range to {raw_env_am['vus_2085_n']}/{n_vus:,} unresolved alleles)."
                 if tn == "AlphaMissense"
-                else "Re-estimated in code (model-dependence sensitivity): raw-scale [0,1] skew-normal fit without logit transform on REVEL (Moderate 0.5666 vs logit-scale 0.5721; 5/219 benign FP; 204/2,085 gene-level discordance)."
+                else f"Re-estimated in code (model-dependence sensitivity): raw-scale [0,1] skew-normal fit without logit transform on REVEL "
+                f"(Moderate {rv_raw_c:.4f} vs logit-scale {rv_log_c:.4f}; {rv_raw_fp}/{n_b_bm} benign FP; overall REVEL gene-level range including raw-scale is {raw_env_rv['vus_2085_n']}/{n_vus:,} unresolved alleles)."
             )
             entries.append((
                 "Matched_RawSkewNorm_ModelDependence_0p0441",
@@ -397,10 +480,10 @@ def main() -> None:
             pt = d0["point_cutoffs"]
             extra_s2.append({
                 "predictor": tn,
-                "regime": "Full_n360",
+                "regime": "Full_n368",
                 "method": m_lbl,
-                "n_p": 141,
-                "n_b": 219,
+                "n_p": n_p_bm,
+                "n_b": n_b_bm,
                 "pp3_sup": _round_opt(c90["pp3_sup"], 4),
                 "pp3_mod": _round_opt(c90["pp3_mod"], 4),
                 "pp3_str": _round_opt(c90["pp3_str"], 4),
@@ -460,13 +543,20 @@ def main() -> None:
     ts3 = pd.DataFrame(s3_rows)
 
     # Table S4: Local Interval LR- Upper-Bound Audits (Full + Target AC=0 Spectrum + LOO/p.Asp4314Gly) & Disjoint/Cumulative PP3 Audits
+    def _fmt_kp(kp_ci, ndigits=3):
+        if not kp_ci:
+            return ""
+        lo_s = f"{kp_ci[0]:.{ndigits}f}" if kp_ci[0] is not None else "0"
+        hi_s = f"{kp_ci[1]:.{ndigits}f}" if kp_ci[1] is not None else "inf"
+        return f"{lo_s}-{hi_s}"
+
     s4_rows = []
     for r in sm["analysis2_bp4_local_interval_lr_audits"]:
         sparse_note = ""
         if r["n_pathogenic"] == 0:
             sparse_note = (
                 f"Zero P observed: nonparametric cluster bootstrap upper bound is not informative; "
-                f"exact one-sided 95% upper proportion for 0/141 is {100.0 * r['zero_p_exact_onesided95_prop']:.2f}% "
+                f"exact one-sided 95% upper proportion for 0/{n_p_bm} is {100.0 * r['zero_p_exact_onesided95_prop']:.2f}% "
                 f"(fixed-B ratio {r['zero_p_sparse_upper_lr_ratio']:.3f})."
             )
         if "PredictMD_API_Strong" in r["interval"]:
@@ -476,9 +566,9 @@ def main() -> None:
         elif "PredictMD_API_Moderate_" in r["interval"]:
             sparse_note = "Native PredictMD Moderate tier (3 P: p.Thr2745Lys, p.Asp4314Gly, p.His306Arg); Moderate unconfirmed (90% CI spans 0.173)."
         elif "PredictMD_API_Supporting_" in r["interval"]:
-            sparse_note = "Native PredictMD Supporting tier; Supporting unconfirmed (Katz upper 0.794 > 0.416)."
+            sparse_note = f"Native PredictMD Supporting tier; Supporting unconfirmed (Katz upper {r['katz_90_ci'][1]:.3f} > 0.416)."
         s4_rows.append({
-            "tail": "BP4_Full_Benchmark_n360",
+            "tail": f"BP4_Full_Benchmark_n{n_bm}",
             "interval_type": r["interval_type"],
             "interval_or_band": r["interval"],
             "tier_tested": r["tier_tested"],
@@ -487,6 +577,7 @@ def main() -> None:
             "vus_ac0_in_band": r["vus_ac0_in_band"],
             "point_lr": round(r["lr_point"], 3),
             "katz_90_ci": f"{r['katz_90_ci'][0]:.3f}-{r['katz_90_ci'][1]:.3f}",
+            "koopman_90_ci": _fmt_kp(r.get("koopman_90_ci"), 3),
             "katz_95_ci": f"{r['katz_95_ci'][0]:.3f}-{r['katz_95_ci'][1]:.3f}",
             "cluster_90_bound": r["cluster86_upper_display"],
             "sensitivity_calc_ratio": "",
@@ -507,8 +598,16 @@ def main() -> None:
             if r.get("shares_identical_10_controls_with_other_cluster_method")
             else ""
         )
+        loco_rng = r.get("ac0_loco_koopman90_upper_range")
+        loco_note = (
+            f" Leave-1-benign-component-out ({r.get('ac0_loco_benign_components_n', 0)} comps): "
+            f"Katz upper {r['ac0_loco_katz90_upper_range'][0]:.3f}-{r['ac0_loco_katz90_upper_range'][1]:.3f} "
+            f"({r['ac0_loco_n_exceeding_target_katz']} > target), "
+            f"Koopman upper {loco_rng[0]:.3f}-{loco_rng[1]:.3f} ({r['ac0_loco_n_exceeding_target_koopman']} > target)."
+            if loco_rng else ""
+        )
         s4_rows.append({
-            "tail": "BP4_Target_AC0_136P_21B",
+            "tail": f"BP4_Target_AC0_{n_p_ac0}P_{n_b_ac0}B",
             "interval_type": "Cumulative" if r["role"] == "Cumulative_GW_floor" else "Disjoint",
             "interval_or_band": r["interval"],
             "tier_tested": r["role"],
@@ -517,6 +616,7 @@ def main() -> None:
             "vus_ac0_in_band": "",
             "point_lr": round(r["ac0_lr_point"], 3),
             "katz_90_ci": f"{r['ac0_katz90_ci'][0]:.3f}-{r['ac0_katz90_ci'][1]:.3f}",
+            "koopman_90_ci": _fmt_kp(r.get("ac0_koopman90_ci"), 3),
             "katz_95_ci": f"{r['ac0_katz95_ci'][0]:.3f}-{r['ac0_katz95_ci'][1]:.3f}",
             "cluster_90_bound": r["ac0_cluster90_upper_display"],
             "sensitivity_calc_ratio": round(r["ac0_cluster90_upper_haldane_uncond"], 3) if r["ac0_cluster90_upper_haldane_uncond"] is not None else "",
@@ -525,16 +625,16 @@ def main() -> None:
             "confirms_target_at_katz_90": bool(r["ac0_katz90_ci"][1] <= r["target_lr_minus"]),
             "confirms_native_tier_at_katz_90": bool(r["ac0_katz90_ci"][1] <= r["target_lr_minus"]),
             "sparse_data_or_audit_note": (
-                f"AC=0 spectrum (60 components, 1,000,000 resamples in 100 x 10,000 blocks); "
+                f"AC=0 spectrum (62 components, 1,000,000 resamples in 100 x 10,000 blocks); "
                 f"{r['ac0_boot_missing_b_in_band']:,}/{r['ac0_boot_valid_denom']:,} ({r['ac0_boot_missing_b_pct']:.2f}%) replicates lacked B in band "
                 f"(conditionally excluded in cluster_90_bound; unconditional Haldane 95th in sensitivity_calc_ratio)."
-                f"{blk_note}{shared_note} Full-sample Katz upper={r['full_katz90_upper']:.3f}."
+                f"{blk_note}{loco_note}{shared_note} Full-sample Katz upper={r['full_katz90_upper']:.3f}."
             ),
         })
     ex_sub = sm["analysis2_bp4_ac0_subgroup_extra"]
     for skey, slbl in [
-        ("predictmd_0p169_to_0p4928_earlier_release_neg_B_141P_25B", "PredictMD_(0.1690,0.4928]_in_EarlierReleaseNegB_141P_25B"),
-        ("predictmd_0p169_to_0p4928_2star_37P_53B", "PredictMD_(0.1690,0.4928]_in_TwoStar_37P_53B"),
+        ("predictmd_0p169_to_0p4928_earlier_release_neg_B_141P_25B", f"PredictMD_(0.1690,0.4928]_in_EarlierReleaseNegB_{n_p_bm}P_26B"),
+        ("predictmd_0p169_to_0p4928_2star_37P_53B", "PredictMD_(0.1690,0.4928]_in_TwoStar_38P_53B"),
     ]:
         d = ex_sub[skey]
         s4_rows.append({
@@ -547,6 +647,7 @@ def main() -> None:
             "vus_ac0_in_band": "",
             "point_lr": round(d["lr_point"], 3),
             "katz_90_ci": f"{d['katz90_ci'][0]:.3f}-{d['katz90_ci'][1]:.3f}",
+            "koopman_90_ci": "",
             "katz_95_ci": "",
             "cluster_90_bound": "",
             "sensitivity_calc_ratio": "",
@@ -557,11 +658,12 @@ def main() -> None:
             "sparse_data_or_audit_note": f"Subgroup denominators: {d['n_p']} P / {d['n_b']} B.",
         })
     d4s = sm["analysis2_bp4_sensitivity_d4314g_and_loo"]
-    for skey, slbl, target_v, note_v in [
-        ("predictmd_mod_loo_2_of_140_vs_26_of_219", "PredictMD_API_Moderate_(0.2327,0.3630]_LOO_drop_any_1_of_3P_n140P", 0.173, "Exact leave-one-out (2/140 vs 26/219) dropping any 1 of the 3 P alleles (p.His306Arg, p.Thr2745Lys, or incorporation-bias-flagged p.Asp4314Gly SCV001818063.2 yields identical LR- 0.120, 90% CI 0.036-0.397); Moderate remains unconfirmed."),
-        ("excl_pAsp4314Gly_n140P_predictmd_0p169_to_0p4928_all", "PredictMD_(0.1690,0.4928]_all_excl_pAsp4314Gly", 0.416, "Incorporation-bias sensitivity excluding p.Asp4314Gly (6/140 vs 63/219)."),
+    d_loo = d4s["predictmd_mod_loo_2_of_140_vs_26_of_219"]
+    d_nd4 = d4s["excl_pAsp4314Gly_n140P_predictmd_0p169_to_0p4928_all"]
+    for d, slbl, target_v, note_v in [
+        (d_loo, f"PredictMD_API_Moderate_(0.2327,0.3630]_LOO_drop_any_1_of_3P_n{d_loo['n_p']}P", 0.173, f"Exact leave-one-out ({d_loo['tp']}/{d_loo['n_p']} vs {d_loo['fp']}/{d_loo['n_b']}) dropping any 1 of the 3 P alleles (p.His306Arg, p.Thr2745Lys, or incorporation-bias-flagged p.Asp4314Gly SCV001818063.2 yields identical LR- {d_loo['lr_point']:.3f}, 90% CI {d_loo['katz_90_ci'][0]:.3f}-{d_loo['katz_90_ci'][1]:.3f}); Moderate remains unconfirmed."),
+        (d_nd4, f"PredictMD_(0.1690,0.4928]_all_excl_pAsp4314Gly_n{d_nd4['n_p']}P", 0.416, f"Incorporation-bias sensitivity excluding p.Asp4314Gly ({d_nd4['tp']}/{d_nd4['n_p']} vs {d_nd4['fp']}/{d_nd4['n_b']})."),
     ]:
-        d = d4s[skey]
         s4_rows.append({
             "tail": "BP4_LOO_and_IncorporationBias_Sens",
             "interval_type": "Disjoint",
@@ -572,6 +674,7 @@ def main() -> None:
             "vus_ac0_in_band": "",
             "point_lr": round(d["lr_point"], 3),
             "katz_90_ci": f"{d['katz_90_ci'][0]:.3f}-{d['katz_90_ci'][1]:.3f}",
+            "koopman_90_ci": "",
             "katz_95_ci": "",
             "cluster_90_bound": "",
             "sensitivity_calc_ratio": "",
@@ -592,6 +695,7 @@ def main() -> None:
             "vus_ac0_in_band": "",
             "point_lr": round(r["ac0_lr_point"], 3),
             "katz_90_ci": f"{r['ac0_katz90_ci'][0]:.3f}-{r['ac0_katz90_ci'][1]:.3f}",
+            "koopman_90_ci": _fmt_kp(r.get("ac0_koopman90_ci"), 3),
             "katz_95_ci": "",
             "cluster_90_bound": f"{r['ac0_cluster90_upper_cond_excl']:.3f}",
             "sensitivity_calc_ratio": round(r["ac0_cluster90_upper_haldane_uncond"], 3),
@@ -600,7 +704,7 @@ def main() -> None:
             "confirms_target_at_katz_90": bool(r["ac0_katz90_ci"][1] <= r["target_lr_minus"]),
             "confirms_native_tier_at_katz_90": bool(r["ac0_katz90_ci"][1] <= r["target_lr_minus"]),
             "sparse_data_or_audit_note": (
-                f"AC=0 excl p.Asp4314Gly (135 P / 21 B, 60 components, 1,000,000 resamples); "
+                f"AC=0 excl p.Asp4314Gly ({n_p_ac0 - 1} P / {n_b_ac0} B, 62 components, 1,000,000 resamples); "
                 f"{r['ac0_boot_missing_b_pct']:.2f}% empty B cells; 10k-block clearing: "
                 f"{r['ac0_blocks_10k_clearing_cond']}/100 cond vs {r['ac0_blocks_10k_clearing_haldane']}/100 Haldane. "
                 f"{r['shared_component_note']}"
@@ -612,9 +716,9 @@ def main() -> None:
         if "Bergquist_3pt_cumul" in r["band"]:
             p_note = "Cumulative tail >=0.972 (includes >=0.990 Strong alleles); does not validate local [0.972, 0.990) +3-point tier independently."
         elif "Mod_excl_3pt_disjoint" in r["band"]:
-            p_note = "Residual Moderate band [0.906, 0.972) after splitting off Bergquist +3-pt tier; Katz 90% lower bound 3.21 < 5.79."
+            p_note = f"Residual Moderate band [0.906, 0.972) after splitting off Bergquist +3-pt tier; Katz 90% lower bound {r['katz_90_ci'][0]:.2f} vs 5.79."
         elif "Mod_to_Str" in r["band"]:
-            p_note = "Combined [0.906, 0.990) Moderate band clears 5.79 at Katz 90% lower bound 5.96."
+            p_note = f"Combined [0.906, 0.990) Moderate band Katz 90% lower bound {r['katz_90_ci'][0]:.2f} vs 5.79."
         s4_rows.append({
             "tail": "PP3_Local_or_Cumulative_Band",
             "interval_type": r["interval_type"],
@@ -625,6 +729,7 @@ def main() -> None:
             "vus_ac0_in_band": "",
             "point_lr": round(r["lr_point"], 2) if r["lr_point"] is not None else None,
             "katz_90_ci": f"{r['katz_90_ci'][0]:.2f}-{r['katz_90_ci'][1]:.2f}",
+            "koopman_90_ci": _fmt_kp(r.get("koopman_90_ci"), 2),
             "katz_95_ci": f"{r['katz_95_ci'][0]:.2f}-{r['katz_95_ci'][1]:.2f}",
             "cluster_90_bound": "",
             "sensitivity_calc_ratio": "",
@@ -636,7 +741,7 @@ def main() -> None:
         })
     for r in sm.get("analysis2_local_pp3_ac0_audits", []):
         s4_rows.append({
-            "tail": "PP3_AC0_Target_Stratum_136P_21B",
+            "tail": f"PP3_AC0_Target_Stratum_{n_p_ac0}P_{n_b_ac0}B",
             "interval_type": r["interval_type"],
             "interval_or_band": r["band"],
             "tier_tested": "PP3_Moderate_AC0",
@@ -645,6 +750,7 @@ def main() -> None:
             "vus_ac0_in_band": r["n_unresolved_ac0_in_band"],
             "point_lr": round(r["lr_point"], 2),
             "katz_90_ci": f"{r['katz_90_ci'][0]:.2f}-{r['katz_90_ci'][1]:.2f}",
+            "koopman_90_ci": _fmt_kp(r.get("koopman_90_ci"), 2),
             "katz_95_ci": f"{r['katz_95_ci'][0]:.2f}-{r['katz_95_ci'][1]:.2f}",
             "cluster_90_bound": f"{r['cluster_boot_100k_5pct_lo_cond']:.2f}",
             "sensitivity_calc_ratio": round(r["cluster_boot_100k_5pct_lo_haldane"], 2),
@@ -653,14 +759,15 @@ def main() -> None:
             "confirms_target_at_katz_90": r["clears_target_katz_90_lo"],
             "confirms_native_tier_at_katz_90": r["clears_target_katz_90_lo"],
             "sparse_data_or_audit_note": (
-                f"AC=0 stratum (136 P / 21 B, all 1-star B, 60 components, 100,000 cluster resamples); "
+                f"AC=0 stratum ({n_p_ac0} P / {n_b_ac0} B, all 1-star B, {r['n_components']} components, 100,000 cluster resamples); "
                 f"AC=0 benign controls in band: {', '.join(r['ac0_benign_in_band'])}; "
                 f"cluster 5% lower bound {r['cluster_boot_100k_5pct_lo_cond']:.2f} (Haldane {r['cluster_boot_100k_5pct_lo_haldane']:.2f}; "
-                f"{r['cluster_boot_100k_zero_fp_draws']:,} zero-FP draws); LOO drop 1 benign Katz 90% lower {r['loo_drop_1_benign_katz_90_lo']:.2f} (<5.79); "
+                f"{r['cluster_boot_100k_zero_fp_draws']:,} zero-FP draws); LOO drop 1 benign Katz 90% lower {r['loo_drop_1_benign_katz_90_lo']:.2f}; "
                 f"genome-wide threshold remains external reference."
             ),
         })
     sa = sm["analysis2_pp3_strong_0p99_lower_bound_audit"]
+    n_vus_ac0_ge99 = int(np.sum((vus_2085["ext_alphamissense"].astype(float).to_numpy() >= 0.9900) & vus_ac0))
     s4_rows.append({
         "tail": "PP3_Strong_Tail_Audit",
         "interval_type": "Cumulative",
@@ -668,9 +775,10 @@ def main() -> None:
         "tier_tested": "PP3_Strong",
         "n_pathogenic": sa["tp"],
         "n_benign": sa["fp"],
-        "vus_ac0_in_band": 175,
+        "vus_ac0_in_band": n_vus_ac0_ge99,
         "point_lr": round(sa["point_lr_plus"], 1),
         "katz_90_ci": f"{sa['katz_90_ci'][0]:.1f}-{sa['katz_90_ci'][1]:.1f}",
+        "koopman_90_ci": _fmt_kp(sa.get("koopman_90_ci"), 1),
         "katz_95_ci": f"{sa['katz_95_ci'][0]:.1f}-{sa['katz_95_ci'][1]:.1f}",
         "cluster_90_bound": "",
         "sensitivity_calc_ratio": round(sa["sensitivity_calc_fixed_sens_over_fpr_hi95"], 1),
@@ -718,7 +826,7 @@ def main() -> None:
         elif hp == "p.Asp4314Gly":
             prov = "1 Likely pathogenic SCV (SCV001818063.2, GeneDx); comment cites in silico support without identifying predictor (flagged for possible incorporation bias; exclusion sensitivity in Table S4)."
         elif hp == "p.His306Arg":
-            prov = "VCV000030029.48 (2-star P/LP aggregate); 9 archived SCVs across 8 submitter names: 5 P, 1 LP, 2 VUS, 1 not provided; 4 criteria-providing clinical laboratories (Leipzig, Karolinska, Labcorp, CeGaT: 3 P + 1 LP) generate the conflict-free 2-star aggregate while 2 non-criteria OMIM entries, 2 consortium VUS entries, and 1 unclassified entry do not create a criteria-provided conflict; Weedon et al. max LOD 3.6."
+            prov = "VCV000030029.48 (2-star P/LP aggregate); 9 archived SCVs across 8 submitter names: 5 P, 1 LP, 2 VUS, 1 not provided; 4 criteria-providing clinical laboratories (SCV001440993.1 [P], SCV001450155.1 [LP], SCV003443445.4 [P], SCV001247023.40 [P]) generate the conflict-free 2-star aggregate while 2 non-criteria OMIM entries, 2 consortium VUS entries, and 1 unclassified entry do not create a criteria-provided conflict; Weedon et al. max LOD 3.6."
         else:
             prov = "ClinVar XML extract verified reported classification on retrieval date (2026-12-07); third-party per-variant scores remain under upstream source licenses."
         s5_rows.append({
@@ -752,7 +860,7 @@ def main() -> None:
         pt3_b_tag = (
             f"Optional -3pt <=0.070: {r.get('vus_ac0_bp4_3pt', 0)} AC=0 at net -2 "
             f"({r.get('vus_ac0_bp4_3pt_vus_only', 0)} VUS + {r.get('vus_ac0_bp4_3pt_conflicting', 0)} Conflicting [p.Ile105Thr]), "
-            f"other {r.get('vus_ac0_net_minus1_exact', 0)} at net -1 ({r.get('benign_219_bp4_3pt', 0)}/219 B); "
+            f"other {r.get('vus_ac0_net_minus1_exact', 0)} at net -1 ({r.get('benign_219_bp4_3pt', 0)}/{n_b_bm} B); "
             if r.get("bp4_3pt_cut") else ""
         )
         collapse_note = (
@@ -767,28 +875,28 @@ def main() -> None:
             if "PredictMD" in r["regime"]:
                 ext_split_note = f"Reduction of {ext_dec['predictmd_total_above_0p099_reduced']} above 0.099 = {ext_dec['gw_sup_0p099_to_0p169_restored_to_minus1']} in (0.099,0.169] + {ext_dec['predictmd_above_0p169_to_0p363']} in (0.169,0.363]. {pol2_caveat}"
             elif "Exact" in r["regime"]:
-                ext_split_note = f"Reduction of {ext_dec['exact_total_above_0p099_reduced']} above 0.099 = {ext_dec['gw_sup_0p099_to_0p169_restored_to_minus1']} in (0.099,0.169] + {ext_dec['exact_above_0p169_to_0p3861']} in (0.169,0.3861]. {pol2_caveat}"
+                ext_split_note = f"Reduction of {ext_dec['exact_total_above_0p099_reduced']} above 0.099 = {ext_dec['gw_sup_0p099_to_0p169_restored_to_minus1']} in (0.099,0.169] + {ext_dec['exact_above_0p169_to_0p3861']} in (0.169,0.3868]. {pol2_caveat}"
             elif "86Cluster" in r["regime"]:
-                ext_split_note = f"Reduction of {ext_dec['cluster86_total_above_0p099_reduced']} above 0.099 = {ext_dec['gw_sup_0p099_to_0p169_restored_to_minus1']} in (0.099,0.169] + {ext_dec['cluster86_above_0p169_to_0p2747']} in (0.169,0.2747]. {pol2_caveat}"
+                ext_split_note = f"Reduction of {ext_dec['cluster86_total_above_0p099_reduced']} above 0.099 = {ext_dec['gw_sup_0p099_to_0p169_restored_to_minus1']} in (0.099,0.169] + {ext_dec['cluster86_above_0p169_to_0p2747']} in (0.169,0.2786]. {pol2_caveat}"
         s6_rows.append({
             "axis": "BP4_TwoCriterion_PointBalance",
             "regime": r["regime"],
             "policy_mode": r["policy_mode"],
-            "vus_flagged_total_2085": r["vus_total_bp4_any"],
-            "vus_ac0_flagged_1113": r["vus_ac0_bp4_any"],
+            "unresolved_flagged_total_2175": r["vus_total_bp4_any"],
+            "unresolved_ac0_flagged_1160": r["vus_ac0_bp4_any"],
             "ac0_net_le_minus1": r["vus_ac0_net_le_minus1"],
             "ac0_net_zero": r["vus_ac0_net_zero"],
             "ac0_net_plus1": r["vus_ac0_net_plus1"],
-            "ac_gt0_at_le_minus1_of_972": r["vus_ac_gt0_downgraded_to_lb_minus1"],
+            "ac_gt0_at_le_minus1_of_1015": r["vus_ac_gt0_downgraded_to_lb_minus1"],
             "pp3_ac0_ge_plus6_pts": "",
-            "am_switched_2085": "",
-            "revel_switched_2085": "",
-            "both_switched_2085": "",
+            "am_switched_2175": "",
+            "revel_switched_2175": "",
+            "both_switched_2175": "",
             "benchmark_safety_or_context": (
                 f"AC=0 <=-1 split {vus_split}; {pt3_b_tag}{collapse_note}{ext_split_note}"
-                f"Pathogenic 141 flagged: {r['pathogenic_141_bp4_any']} any; "
+                f"Pathogenic {n_p_bm} flagged: {r['pathogenic_141_bp4_any']} any; "
                 f"net <=-1 pt (PM2 AC=0): {ac0_p} AC=0 + {acgt0_tag} (total {tot_p}; PM2 AC<=1: {pm2_acle1_p}); "
-                f"Benign recall: {r['benign_219_bp4_any']}/219"
+                f"Benign recall: {r['benign_219_bp4_any']}/{n_b_bm}"
             ),
         })
     for r in sm["analysis2_acmg_pp3_class_transitions"]:
@@ -802,19 +910,19 @@ def main() -> None:
             if r.get("vus_ac0_pp3_strong", 0) > 0 else ""
         )
         s6_rows.append({
-            "axis": "PP3_PointBalance_Yield_AC0_VUS",
+            "axis": "PP3_PointBalance_Yield_AC0_Unresolved",
             "regime": r["regime"],
             "policy_mode": "Assumes_PM2_Sup_plus_1_extra_Moderate_criterion",
-            "vus_flagged_total_2085": r["vus_all2085_pp3_mod_plus"],
-            "vus_ac0_flagged_1113": r["vus_ac0_pp3_mod_plus"],
+            "unresolved_flagged_total_2175": r["vus_all2085_pp3_mod_plus"],
+            "unresolved_ac0_flagged_1160": r["vus_ac0_pp3_mod_plus"],
             "ac0_net_le_minus1": "",
             "ac0_net_zero": "",
             "ac0_net_plus1": "",
-            "ac_gt0_at_le_minus1_of_972": "",
+            "ac_gt0_at_le_minus1_of_1015": "",
             "pp3_ac0_ge_plus6_pts": r["vus_ac0_lp_with_pm2_plus_1mod"],
-            "am_switched_2085": "",
-            "revel_switched_2085": "",
-            "both_switched_2085": "",
+            "am_switched_2175": "",
+            "revel_switched_2175": "",
+            "both_switched_2175": "",
             "benchmark_safety_or_context": (
                 f"pp3_ac0_ge_plus6_pts counts AC=0 alleles reaching >=+6 pts under PM2_Sup (+1) + PP3 + 1 extra Moderate (+2) "
                 f"({r.get('vus_ac0_lp_with_pm2_plus_1mod_vus_only', 0)} VUS + {r.get('vus_ac0_lp_with_pm2_plus_1mod_conflicting', 0)} Conflicting). "
@@ -831,58 +939,62 @@ def main() -> None:
     sm7 = disc["seven_method_gene_level_summary"]
     ex_cl_am = disc["alphamissense_exact_vs_cluster86"]
     ex_cl_rv = disc["revel_exact_vs_cluster86"]
-    ex_cl_both = [p["both_n"] for p in sm7["all_21_pairs"] if {p["method_a"], p["method_b"]} == {"acmgscaler_Exact", "acmgscaler_86Cluster"}][0]
+    ex_cl_both = [p["both_n"] for p in sm7["all_21_pairs"] if {p["method_a"], p["method_b"]} == {"acmgscaler_Exact", "acmgscaler_89Cluster"}][0]
     ft5 = disc["five_tier_shared_scale_exact_vs_predictmd"]
     ext_dec_s6 = sm["analysis2_bp4_extension_cap_ac0_decomposition"]
+    gw_ac0_le099 = ext_dec_s6["gw_mod_le_0p099_retained"]
+    gw_ac0_099_169 = ext_dec_s6["gw_sup_0p099_to_0p169_restored_to_minus1"]
     for lbl, pmode, am_n, rv_n, both_n, ctx in [
-        ("Primary published-tool pair: acmgscaler Exact vs PredictMD (PP3 >= Moderate)", "PP3_Moderate_or_higher_reassignment", pd_dir["am_exact_minus_predictmd_n"], pd_dir["revel_exact_minus_predictmd_n"], pd_dir["changed_in_both_am_and_revel"], f"AM Exact {pd_dir['am_exact_mod_plus_2085']} vs PredictMD {pd_dir['am_predictmd_mod_plus_2085']} (+{pd_dir['am_exact_minus_predictmd_n']}, {pd_dir['am_exact_minus_predictmd_ac0_n']} AC=0, VUS-only {pd_dir['am_exact_minus_predictmd_vus_only_1812_n']}, excl 3 benchmark-shared subs {pd_dir['am_exact_minus_predictmd_excl_3_bm_hp_n']}, unique subs {pd_dir['am_exact_minus_predictmd_uniq_sub_n']}, bench {pd_dir['am_extra_band_bench_p']}P/{pd_dir['am_extra_band_bench_b']}B); REVEL Exact {pd_dir['revel_exact_mod_plus_2085']} vs PredictMD {pd_dir['revel_predictmd_mod_plus_2085']} (+{pd_dir['revel_exact_minus_predictmd_n']}, {pd_dir['revel_exact_minus_predictmd_ac0_n']} AC=0, bench {pd_dir['revel_extra_band_bench_p']}P/{pd_dir['revel_extra_band_bench_b']}B)."),
-        ("Five-tier shared scale: acmgscaler Exact vs PredictMD (any tier change)", "Five_tier_shared_scale_reassignment", ft5["AlphaMissense"]["any_tier_diff_n"], ft5["REVEL"]["any_tier_diff_n"], ft5["both_any_tier_diff_n"], f"5 tiers (BP4>=Mod, BP4 Sup, None, PP3 Sup, PP3>=Mod): AM {ft5['AlphaMissense']['any_tier_diff_n']} ({ft5['AlphaMissense']['any_tier_diff_pct']}%, incl. {ft5['AlphaMissense']['evidence_in_one_only_n']} [{ft5['AlphaMissense']['evidence_in_one_only_pct']}%] evidence in one tool only: {ft5['AlphaMissense']['exact_bp4_sup_vs_pmd_none_n']} Exact BP4 Sup vs None + {ft5['AlphaMissense']['pmd_pp3_sup_vs_exact_none_n']} PredictMD PP3 Sup vs None; {ft5['AlphaMissense']['same_direction_strength_diff_n']} strength shifts; 0 PP3/BP4 flips); REVEL {ft5['REVEL']['any_tier_diff_n']} ({ft5['REVEL']['any_tier_diff_pct']}%, {ft5['REVEL']['evidence_in_one_only_n']} one-only, 0 flips); {ft5['both_any_tier_diff_n']} alleles switch tier in both AM and REVEL. Distinct from 7-method PP3 Moderate span (301 / 14.4%)."),
-        ("Strictly matched estimator contrast: Matched Platt vs Matched Logit-SkewNorm", "PP3_Moderate_or_higher_reassignment", mpl["am"]["vus_2085_n"], mpl["revel"]["vus_2085_n"], mpl["changed_in_both"], f"Same n=360 cohort & prior 0.0441 (1,000 cluster replicates each): AM {mpl['am']['vus_2085_n']} ({mpl['am']['vus_2085_pct']}%) vs REVEL {mpl['revel']['vus_2085_n']} ({mpl['revel']['vus_2085_pct']}%)."),
-        ("Resampling-unit and bound-rule contrast: acmgscaler Exact vs acmgscaler 86-Cluster", "PP3_Moderate_or_higher_reassignment", ex_cl_am["vus_2085_n"], ex_cl_rv["vus_2085_n"], ex_cl_both, f"Differs in both resampling unit (variant vs 86-cluster) and bound rule (Conover median CI vs 5th/95th percentile): AM {ex_cl_am['vus_2085_n']} ({ex_cl_am['vus_2085_pct']}%) vs REVEL {ex_cl_rv['vus_2085_n']} ({ex_cl_rv['vus_2085_pct']}%)."),
-        ("Any disagreement across all 7 gene-level PP3 Moderate methods", "PP3_Moderate_or_higher_reassignment", sm7["am_any_disagreement"]["vus_2085_n"], sm7["revel_any_disagreement"]["vus_2085_n"], sm7["both_any_disagreement_n"], f"All 2,085 unresolved: AM {sm7['am_any_disagreement']['vus_2085_n']} ({sm7['am_any_disagreement']['vus_2085_pct']}%; excl W=50: {sm7['am_any_disagreement_excl_w50_n']}), REVEL {sm7['revel_any_disagreement']['vus_2085_n']} ({sm7['revel_any_disagreement']['vus_2085_pct']}%). Pure VUS (n=1,812): AM {sm7['am_any_disagreement']['vus_only_1812_n']} ({sm7['am_any_disagreement_vus_only_1812_pct']}%), REVEL {sm7['revel_any_disagreement']['vus_only_1812_n']} ({sm7['revel_any_disagreement_vus_only_1812_pct']}%)."),
+        ("Primary published-tool pair: acmgscaler Exact vs PredictMD (PP3 >= Moderate)", "PP3_Moderate_or_higher_reassignment", pd_dir["am_exact_minus_predictmd_n"], pd_dir["revel_exact_minus_predictmd_n"], pd_dir["changed_in_both_am_and_revel"], f"AM Exact {pd_dir['am_exact_mod_plus_2085']} vs PredictMD {pd_dir['am_predictmd_mod_plus_2085']} (+{pd_dir['am_exact_minus_predictmd_n']}, {pd_dir['am_exact_minus_predictmd_ac0_n']} AC=0, VUS-only {pd_dir['am_exact_minus_predictmd_vus_only_1812_n']}, excl benchmark-shared subs {pd_dir['am_exact_minus_predictmd_excl_3_bm_hp_n']}, unique subs {pd_dir['am_exact_minus_predictmd_uniq_sub_n']}, bench {pd_dir['am_extra_band_bench_p']}P/{pd_dir['am_extra_band_bench_b']}B); REVEL Exact {pd_dir['revel_exact_mod_plus_2085']} vs PredictMD {pd_dir['revel_predictmd_mod_plus_2085']} ({pd_dir.get('revel_exact_minus_predictmd_signed_n', pd_dir['revel_exact_minus_predictmd_n']):+d}, {pd_dir['revel_exact_minus_predictmd_ac0_n']} AC=0, bench {pd_dir['revel_extra_band_bench_p']}P/{pd_dir['revel_extra_band_bench_b']}B)."),
+        ("Five-tier shared scale: acmgscaler Exact vs PredictMD (any tier change)", "Five_tier_shared_scale_reassignment", ft5["AlphaMissense"]["any_tier_diff_n"], ft5["REVEL"]["any_tier_diff_n"], ft5["both_any_tier_diff_n"], f"5 tiers (BP4>=Mod, BP4 Sup, None, PP3 Sup, PP3>=Mod): AM {ft5['AlphaMissense']['any_tier_diff_n']} ({ft5['AlphaMissense']['any_tier_diff_pct']}%, incl. {ft5['AlphaMissense']['evidence_in_one_only_n']} [{ft5['AlphaMissense']['evidence_in_one_only_pct']}%] evidence in one tool only: {ft5['AlphaMissense']['exact_bp4_sup_vs_pmd_none_n']} Exact BP4 Sup vs None + {ft5['AlphaMissense']['pmd_pp3_sup_vs_exact_none_n']} PredictMD PP3 Sup vs None; {ft5['AlphaMissense']['same_direction_strength_diff_n']} strength shifts; 0 PP3/BP4 flips); REVEL {ft5['REVEL']['any_tier_diff_n']} ({ft5['REVEL']['any_tier_diff_pct']}%, {ft5['REVEL']['evidence_in_one_only_n']} one-only, 0 flips); {ft5['both_any_tier_diff_n']} alleles switch tier in both AM and REVEL. Distinct from 7-method PP3 Moderate span ({sm7['am_any_disagreement']['vus_2085_n']} / {sm7['am_any_disagreement']['vus_2085_pct']}%)."),
+        ("Strictly matched estimator contrast: Matched Platt vs Matched Logit-SkewNorm", "PP3_Moderate_or_higher_reassignment", mpl["am"]["vus_2085_n"], mpl["revel"]["vus_2085_n"], mpl["changed_in_both"], f"Same n={n_bm} cohort & prior 0.0441 (1,000 cluster replicates each): AM {mpl['am']['vus_2085_n']} ({mpl['am']['vus_2085_pct']}%) vs REVEL {mpl['revel']['vus_2085_n']} ({mpl['revel']['vus_2085_pct']}%)."),
+        ("Resampling-unit and bound-rule contrast: acmgscaler Exact vs acmgscaler 89-Cluster", "PP3_Moderate_or_higher_reassignment", ex_cl_am["vus_2085_n"], ex_cl_rv["vus_2085_n"], ex_cl_both, f"Differs in both resampling unit (variant vs 89-cluster) and bound rule (Conover median CI vs 5th/95th percentile): AM {ex_cl_am['vus_2085_n']} ({ex_cl_am['vus_2085_pct']}%) vs REVEL {ex_cl_rv['vus_2085_n']} ({ex_cl_rv['vus_2085_pct']}%)."),
+        ("Any disagreement across all 7 gene-level PP3 Moderate methods", "PP3_Moderate_or_higher_reassignment", sm7["am_any_disagreement"]["vus_2085_n"], sm7["revel_any_disagreement"]["vus_2085_n"], sm7["both_any_disagreement_n"], f"All {n_vus:,} unresolved: AM {sm7['am_any_disagreement']['vus_2085_n']} ({sm7['am_any_disagreement']['vus_2085_pct']}%; excl W=50: {sm7['am_any_disagreement_excl_w50_n']}), REVEL {sm7['revel_any_disagreement']['vus_2085_n']} ({sm7['revel_any_disagreement']['vus_2085_pct']}%). Pure VUS: AM {sm7['am_any_disagreement']['vus_only_1812_n']} ({sm7['am_any_disagreement_vus_only_1812_pct']}%), REVEL {sm7['revel_any_disagreement']['vus_only_1812_n']} ({sm7['revel_any_disagreement_vus_only_1812_pct']}%)."),
         ("Median across all 21 gene-level pairwise contrasts", "PP3_Moderate_or_higher_reassignment", sm7["median_21_pairs_am_n"], sm7["median_21_pairs_revel_n"], "", f"AM median {sm7['median_21_pairs_am_n']} ({sm7['median_21_pairs_am_pct']}%) vs REVEL {sm7['median_21_pairs_revel_n']} ({sm7['median_21_pairs_revel_pct']}%); AM exceeds REVEL in {sm7['n_pairs_am_gt_revel']}/21 pairs (REVEL exceeds AM in {sm7['n_pairs_revel_gt_am']}/21)."),
-        ("Including genome-wide thresholds in range", "PP3_Moderate_or_higher_reassignment", sm7["incl_gw_am_n"], sm7["incl_gw_revel_n"], sm7["incl_gw_both_n"], "AM unchanged at 301 (14.4%); REVEL widens to 480 (23.0%) when GW 0.7730 is included."),
-        ("Including raw-scale SkewNorm fit in gene-level range", "PP3_Moderate_or_higher_reassignment", sm7["incl_raw_skew_am_n"], sm7["incl_raw_skew_revel_n"], sm7["incl_raw_skew_both_n"], "Model-dependence sensitivity: AM raw SkewNorm (0.7741, 127 P/13 B vs logit 108 P/3 B) widens range to 408 (19.6%); REVEL remains 204 (9.8%)."),
+        ("Including genome-wide thresholds in range", "PP3_Moderate_or_higher_reassignment", sm7["incl_gw_am_n"], sm7["incl_gw_revel_n"], sm7["incl_gw_both_n"], f"AM unchanged at {sm7['incl_gw_am_n']} ({100.0*sm7['incl_gw_am_n']/n_vus:.1f}%); REVEL widens to {sm7['incl_gw_revel_n']} ({100.0*sm7['incl_gw_revel_n']/n_vus:.1f}%) when GW 0.7730 is included."),
+        ("Including raw-scale SkewNorm fit in gene-level range", "PP3_Moderate_or_higher_reassignment", sm7["incl_raw_skew_am_n"], sm7["incl_raw_skew_revel_n"], sm7["incl_raw_skew_both_n"], f"Model-dependence sensitivity: AM raw SkewNorm widens range to {sm7['incl_raw_skew_am_n']} ({100.0*sm7['incl_raw_skew_am_n']/n_vus:.1f}%); REVEL is {sm7['incl_raw_skew_revel_n']} ({100.0*sm7['incl_raw_skew_revel_n']/n_vus:.1f}%)."),
     ]:
         s6_rows.append({
-            "axis": "Calibrator_PP3_Moderate_Discordance_2085",
+            "axis": f"Calibrator_PP3_Moderate_Discordance_{n_vus}",
             "regime": lbl,
             "policy_mode": pmode,
-            "vus_flagged_total_2085": "",
-            "vus_ac0_flagged_1113": "",
+            "unresolved_flagged_total_2175": "",
+            "unresolved_ac0_flagged_1160": "",
             "ac0_net_le_minus1": "",
             "ac0_net_zero": "",
             "ac0_net_plus1": "",
-            "ac_gt0_at_le_minus1_of_972": "",
+            "ac_gt0_at_le_minus1_of_1015": "",
             "pp3_ac0_ge_plus6_pts": "",
-            "am_switched_2085": am_n,
-            "revel_switched_2085": rv_n,
-            "both_switched_2085": both_n,
-            "benchmark_safety_or_context": f"Columns show AM switches / REVEL switches / Changed-with-both on n=2,085. {ctx}",
+            "am_switched_2175": am_n,
+            "revel_switched_2175": rv_n,
+            "both_switched_2175": both_n,
+            "benchmark_safety_or_context": f"Columns show AM switches / REVEL switches / Changed-with-both on n={n_vus:,} unresolved alleles. {ctx}",
         })
-    # Dedicated rows for Policy 2 modeling scenario incremental AC=0 Net 0 shifts vs genome-wide <=0.169 (125 Net 0).
-    for tool_lbl, extra_n, tot_n0, tot_p1, cut_hi in [
-        ("AlphaMissense PredictMD Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_predictmd_vs_gw"], 357, 660, "0.4928"),
-        ("AlphaMissense acmgscaler Exact Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_exact_vs_gw"], 435, 582, "0.6416"),
-        ("AlphaMissense acmgscaler 86-Cluster Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_cluster86_vs_gw"], 309, 708, "0.4251"),
+    # Dedicated rows for Policy 2 modeling scenario incremental AC=0 Net 0 shifts vs genome-wide <=0.169.
+    for tool_lbl, extra_n, cut_hi in [
+        ("AlphaMissense PredictMD Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_predictmd_vs_gw"], "0.4928"),
+        ("AlphaMissense acmgscaler Exact Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_exact_vs_gw"], f"{am_ex_bp4_sup:.4f}"),
+        ("AlphaMissense acmgscaler 89-Cluster Policy 2 scenario vs GW <=0.169", ext_dec_s6["policy2_extra_bp4_sup_net0_cluster86_vs_gw"], f"{am_cl_bp4_sup:.4f}"),
     ]:
+        tot_n0 = gw_ac0_099_169 + extra_n
+        tot_p1 = n_vus_ac0 - gw_ac0_le099 - tot_n0
         s6_rows.append({
             "axis": "Policy2_Extra_AC0_Net0_vs_GW_0p169",
             "regime": tool_lbl,
             "policy_mode": "Policy2_modeling_scenario_extra_AC0_Net0",
-            "vus_flagged_total_2085": "",
-            "vus_ac0_flagged_1113": extra_n,
-            "ac0_net_le_minus1": 96,
+            "unresolved_flagged_total_2175": "",
+            "unresolved_ac0_flagged_1160": extra_n,
+            "ac0_net_le_minus1": gw_ac0_le099,
             "ac0_net_zero": tot_n0,
             "ac0_net_plus1": tot_p1,
-            "ac_gt0_at_le_minus1_of_972": "",
+            "ac_gt0_at_le_minus1_of_1015": "",
             "pp3_ac0_ge_plus6_pts": "",
-            "am_switched_2085": "",
-            "revel_switched_2085": "",
-            "both_switched_2085": "",
+            "am_switched_2175": "",
+            "revel_switched_2175": "",
+            "both_switched_2175": "",
             "benchmark_safety_or_context": (
-                f"Incremental AC=0 Net 0 alleles above GW <=0.169 (125 Net 0): +{extra_n} alleles in (0.1690, {cut_hi}] "
-                f"(total Policy 2 partition: 96 Net -1 / {tot_n0} Net 0 / {tot_p1} Net +1 = 1,113 AC=0). "
+                f"Incremental AC=0 Net 0 alleles above GW <=0.169 ({gw_ac0_099_169} Net 0): +{extra_n} alleles in (0.1690, {cut_hi}] "
+                f"(total Policy 2 partition: {gw_ac0_le099} Net -1 / {tot_n0} Net 0 / {tot_p1} Net +1 = {n_vus_ac0:,} AC=0). "
                 "Modeling scenario only; local AC=0 BP4 support is confirmed only at GW <=0.1690."
             ),
         })
@@ -890,14 +1002,20 @@ def main() -> None:
 
     # Table S7: gnomAD v2.1.1 / v3.1.2 Overlap Proxy Summary, Subgroup Performance, and 5 Paired 10,000-Resample AUROC Contrasts.
     la3 = sm["analysis3_gnomad_v2v3_benign_leakage_audit"]
+    n_b_r23_s7 = la3["benign_219_in_gnomad_v2_or_v3"]
+    n_b_r2_s7 = la3["benign_219_in_gnomad_v2_1"]
+    n_b_r3_s7 = la3["benign_219_in_gnomad_v3_1"]
+    n_b_abs_s7 = la3["benign_219_absent_gnomad_v2_and_v3"]
+    n_b_v4only_s7 = la3["benign_219_in_gnomad_v4_only_not_v2v3"]
+    n_b_allabs_s7 = la3["benign_219_absent_all_gnomad"]
     s7_rows = []
     for tn, sd in la3["subgroup_performance"].items():
         for skey, slbl in [
-            ("all_n360", "All benchmark (141 P vs 219 B)"),
-            ("v2v3_absent_benign", "Absent from queried gnomAD v2.1/v3.1 releases (141 P vs 25 B)"),
-            ("all_releases_absent_benign", "Absent from all queried gnomAD v2.1/v3.1/v4.1 releases (141 P vs 15 B)"),
-            ("v4_only_novel_benign", "Present only in gnomAD v4.1 (141 P vs 10 B; MPC ranks 1st at 0.9972)"),
-            ("gnomad_v4_ac0", "gnomAD v4.1 AC=0 stratum (136 P vs 21 B)"),
+            ("all_n360", f"All benchmark ({n_p_bm} P vs {n_b_bm} B)"),
+            ("v2v3_absent_benign", f"Absent from queried gnomAD v2.1/v3.1 releases ({n_p_bm} P vs {n_b_abs_s7} B)"),
+            ("all_releases_absent_benign", f"Absent from all queried gnomAD v2.1/v3.1/v4.1 releases ({n_p_bm} P vs {n_b_allabs_s7} B)"),
+            ("v4_only_novel_benign", f"Present only in gnomAD v4.1 ({n_p_bm} P vs {n_b_v4only_s7} B)"),
+            ("gnomad_v4_ac0", f"gnomAD v4.1 AC=0 stratum ({n_p_ac0} P vs {n_b_ac0} B)"),
         ]:
             d = sd[skey]
             s7_rows.append({
@@ -909,7 +1027,7 @@ def main() -> None:
                 "auroc_or_diff": round(d["auroc"], 4),
                 "ci95_or_am_bp4_0p169": round(d["am_bp4_recall_0p169"], 3) if d["am_bp4_recall_0p169"] is not None else "",
                 "am_bp4_recall_0p4928": round(d["am_bp4_recall_0p4928"], 3) if d["am_bp4_recall_0p4928"] is not None else "",
-                "note": "194/219 (88.6%) benigns appear in gnomAD v2.1 (191) or v3.1 (108), a proxy for possible training-era overlap; 25/219 (11.4%) are absent from those queried releases.",
+                "note": f"{n_b_r23_s7}/{n_b_bm} ({100.0*n_b_r23_s7/n_b_bm:.1f}%) benigns appear in gnomAD v2.1 ({n_b_r2_s7}) or v3.1 ({n_b_r3_s7}), a proxy for possible training-era overlap; {n_b_abs_s7}/{n_b_bm} ({100.0*n_b_abs_s7/n_b_bm:.1f}%) are absent from those queried releases.",
             })
     for cr in sm["analysis6_table1_high_spec_and_loco_15aa"]["paired_auroc_contrasts_10k"]:
         s7_rows.append({
@@ -925,70 +1043,90 @@ def main() -> None:
         })
     ts7 = pd.DataFrame(s7_rows)
 
-    # Table S8: Domain-Stratified Error Architecture (with plotted Figure 3B numerators), Low-vs-High REVEL Drivers,
-    #           86-Component Bridging Provenance, and LOCO vs gnomAD v4.1.1 RMC.
-    s16a = pd.read_csv(_resolve_in(IN_DIR, "Table_S16A_v6_Domain_Stratified_Calibration.csv"))
-    s16d = pd.read_csv(_resolve_in(IN_DIR, "Table_S16D_v6_Low_vs_High_REVEL_Pathogenic_Test.csv"))
+    # Table S8: Domain-Stratified Error Architecture (recomputed live on repaired n=368), Low-vs-High REVEL Drivers,
+    #           89-Component Bridging Provenance, and LOCO vs gnomAD v4.1.1 RMC.
+    from scipy import stats as _sp_stats
+    from sklearn.metrics import roc_auc_score as _roc_auc
     s18b = pd.read_csv(_resolve_in(IN_DIR, "Table_S18B_v6_LOCO_vs_gnomAD_v411_RMC_MPC.csv"))
     a6 = sm["analysis6_table1_high_spec_and_loco_15aa"]
     dm_map = {x["domain"]: x for x in a6["domain_miss_numerators"]}
-    s16a_to_major = {
-        "Tail": "Tail",
-        "Dimerization": "Dimerization",
-        "Linker": "Linker",
-        "Motor_AAA": "Motor_AAA",
-        "Stalk_MTBD": "Stalk_MTBD",
-        "C_Terminal": "C_Terminal",
-    }
+    dom_labels_6 = [
+        ("Tail", "Tail (1-200, 406-1,373)"),
+        ("Dimerization", "Dimerization (201-405)"),
+        ("Linker", "Linker (1,374-1,867)"),
+        ("Motor_AAA", "AAA Motor Ring (1,868-4,221 excl. stalk)"),
+        ("Stalk_MTBD", "Stalk, MTBD & Buttress"),
+        ("C_Terminal", "C-Terminal (4,222-4,646)"),
+    ]
     s8_rows = []
-    for _, r in s16a.iterrows():
-        rlbl = str(r["region_label"])
-        mkey = next((v for k, v in s16a_to_major.items() if k.lower() in rlbl.lower() or rlbl.startswith(k.split("_")[0])), None)
-        if mkey is None:
-            if "AAA" in rlbl:
-                mkey = "Motor_AAA"
-            elif "Stalk" in rlbl or "MTBD" in rlbl:
-                mkey = "Stalk_MTBD"
-            elif "C-term" in rlbl or "CTD" in rlbl or "C_Term" in rlbl:
-                mkey = "C_Terminal"
+    for mkey, rlbl in dom_labels_6:
+        dm_df = bm[bm["major_region"].astype(str) == mkey]
+        dp_df = dm_df[dm_df["label_clinvar_1star"] == 1]
+        db_df = dm_df[dm_df["label_clinvar_1star"] == 0]
         dm = dm_map.get(mkey, {})
-        np_d = int(r["n_pathogenic"])
-        nb_d = int(r["n_benign"])
-        gw_rev_m = dm.get("gw_revel_misses_lt_0p773", int(r["p_revel_lt_0p773_n"]))
+        np_d, nb_d = int(len(dp_df)), int(len(db_df))
+        y_d = dm_df["label_clinvar_1star"].astype(int).to_numpy()
+        am_auc_d = float(_roc_auc(y_d, dm_df["ext_alphamissense"].astype(float).to_numpy()))
+        rv_auc_d = float(_roc_auc(y_d, dm_df["ext_revel"].astype(float).to_numpy()))
+        med_rv_p = round(float(dp_df["ext_revel"].astype(float).median()), 4)
+        b_mpc_n = int((db_df["ext_mpc"].astype(float) >= 1.8280).sum())
+        gw_rev_m = dm.get("gw_revel_misses_lt_0p773", int((dp_df["ext_revel"] < 0.7730).sum()))
         pmd_rev_m = dm.get("predictmd_revel_misses_lt_0p4899", "")
         pmd_rev_fp = dm.get("predictmd_revel_fp_ge_0p490", 0)
         gw_am_m = dm.get("gw_am_misses_lt_0p906", "")
-        gw_am_fp = dm.get("gw_am_fp_ge_0p906", int(r["b_am_ge_0p906_n"]))
-        small_n_note = " (small n=2 P; interpret as raw counts 2/2, 1/2, 1/2 rather than percentages)" if np_d <= 2 else ""
+        gw_am_fp = dm.get("gw_am_fp_ge_0p906", int((db_df["ext_alphamissense"] >= 0.9060).sum()))
+        small_n_note = f" (small n={np_d} P; interpret as raw counts rather than percentages)" if np_d <= 2 else ""
         s8_rows.append({
             "section": "Domain_Error_Architecture",
             "item": rlbl,
             "n_pathogenic": np_d,
             "n_benign": nb_d,
-            "metric_1": f"AM AUROC={float(r['auroc_alphamissense']):.4f}; GW AM misses={gw_am_m}/{np_d}; GW AM FP={gw_am_fp}/{nb_d}",
-            "metric_2": f"REVEL AUROC={float(r['auroc_revel']):.4f}; GW REVEL misses={gw_rev_m}/{np_d}; PredictMD REVEL misses={pmd_rev_m}/{np_d}; PredictMD REVEL FP={pmd_rev_fp}/{nb_d}",
+            "metric_1": f"AM AUROC={am_auc_d:.4f}; GW AM misses={gw_am_m}/{np_d}; GW AM FP={gw_am_fp}/{nb_d}",
+            "metric_2": f"REVEL AUROC={rv_auc_d:.4f}; GW REVEL misses={gw_rev_m}/{np_d}; PredictMD REVEL misses={pmd_rev_m}/{np_d}; PredictMD REVEL FP={pmd_rev_fp}/{nb_d}",
             "detail": (
-                f"median_revel_pathogenic={r['median_revel_pathogenic']}; b_mpc_ge_1p828_n={r['b_mpc_ge_1p828_n']}{small_n_note}"
+                f"median_revel_pathogenic={med_rv_p}; b_mpc_ge_1p828_n={b_mpc_n}{small_n_note}"
             ),
         })
-    s16d_rename = {
-        "Ortholog/paralog conservation (S3)": "Ortholog/paralog sequence conservation",
-        "3D hydrophobic core burial (S1)": "3D hydrophobic core burial",
-        "Coiled-coil heptad score (S2)": "Coiled-coil heptad periodicity",
-    }
-    for _, r in s16d.iterrows():
-        feat_name = str(r.iloc[0])
-        if re.search(r"Track\s*1A|Track1A|Compact|GNM|M[0-3]_", feat_name, flags=re.I):
-            continue
-        feat_clean = s16d_rename.get(feat_name, feat_name)
+    bm_p_all = bm[bm["label_clinvar_1star"] == 1].copy()
+    p_low_rv = bm_p_all[bm_p_all["ext_revel"].astype(float) < 0.7730]
+    p_hi_rv = bm_p_all[bm_p_all["ext_revel"].astype(float) >= 0.7730]
+    n_low_rv, n_hi_rv = int(len(p_low_rv)), int(len(p_hi_rv))
+    # Domain contrast (TDS vs AAA)
+    tds_p = bm_p_all[bm_p_all["major_region"].isin(["Tail", "Dimerization", "Stalk_MTBD"])]
+    aaa_p = bm_p_all[bm_p_all["major_region"] == "Motor_AAA"]
+    tds_lo = int((tds_p["ext_revel"] < 0.7730).sum())
+    aaa_lo = int((aaa_p["ext_revel"] < 0.7730).sum())
+    _, p_dom_rv = _sp_stats.fisher_exact([[tds_lo, len(tds_p) - tds_lo], [aaa_lo, len(aaa_p) - aaa_lo]])
+    s8_rows.append({
+        "section": f"Low_vs_High_REVEL_Pathogenic_n{n_low_rv}_vs_n{n_hi_rv}",
+        "item": "Domain: Tail+Dimer+Stalk vs AAA Ring (<0.773 fraction)",
+        "n_pathogenic": n_p_bm,
+        "n_benign": 0,
+        "metric_1": f"low_med={tds_lo}/{len(tds_p)} ({100.0*tds_lo/len(tds_p):.1f}%) TDS",
+        "metric_2": f"high_med={aaa_lo}/{len(aaa_p)} ({100.0*aaa_lo/len(aaa_p):.1f}%) AAA",
+        "detail": f"p_value={p_dom_rv:.4g}",
+    })
+    for feat_clean, col_f in [
+        ("Ortholog/paralog sequence conservation", "s3_conservation_gate"),
+        ("3D hydrophobic core burial", "s1_burial_packing_3d"),
+        ("Coiled-coil heptad periodicity", "s2_coiled_coil_heptad"),
+        ("31-codon LOCO CpG depletion", "s2_1_loco_oe_depletion"),
+        ("AlphaMissense score", "ext_alphamissense"),
+        ("BayesDel-noAF score", "ext_bayesdel_noaf"),
+        ("ESM1b score", "ext_esm1b_raw"),
+        ("MPC score", "ext_mpc"),
+    ]:
+        v_lo = p_low_rv[col_f].dropna().astype(float).to_numpy()
+        v_hi = p_hi_rv[col_f].dropna().astype(float).to_numpy()
+        _, pv = _sp_stats.mannwhitneyu(v_lo, v_hi, alternative="two-sided")
         s8_rows.append({
-            "section": "Low_vs_High_REVEL_Pathogenic_n105_vs_n36",
+            "section": f"Low_vs_High_REVEL_Pathogenic_n{n_low_rv}_vs_n{n_hi_rv}",
             "item": feat_clean,
-            "n_pathogenic": 141,
+            "n_pathogenic": n_p_bm,
             "n_benign": 0,
-            "metric_1": f"low_med={r.iloc[1]}" if len(r) > 1 else "",
-            "metric_2": f"high_med={r.iloc[2]}" if len(r) > 2 else "",
-            "detail": f"p_value={r['p_value']}" if "p_value" in s16d.columns else "",
+            "metric_1": f"low_med={np.median(v_lo):.4f} (IQR {np.percentile(v_lo,25):.4f}-{np.percentile(v_lo,75):.4f})",
+            "metric_2": f"high_med={np.median(v_hi):.4f} (IQR {np.percentile(v_hi,25):.4f}-{np.percentile(v_hi,75):.4f})",
+            "detail": f"p_value={pv:.4g}",
         })
     n15 = a6["n_strict_union_15aa_clusters"]
     n30 = a6["n_strict_union_30aa_clusters"]
@@ -997,13 +1135,16 @@ def main() -> None:
     csz = cp_a["component_size_min_median_max_singletons"]
     top2_sp = cp_a["largest_percolation_spans_top2"]
     fb_cnts = "/".join(str(cp_a["fold_benign_counts"][str(k)]) for k in range(5))
+    n_comp_s8 = cp_a["frozen_bridged_components_on_360"]
+    n_tot_c_s8 = cp_a["frozen_total_components_on_2884"]
+    n_lab_s8 = cp_a["n_labeled_alleles_in_master"]
     s8_rows.append({
         "section": "Component_Bridging_and_LOCO_Coarser_CV",
-        "item": f"Spatial clustering provenance & AlphaMissense + LOCO CV (86 bridged vs {n15} union-15aa vs {n30} union-30aa)",
-        "n_pathogenic": 141,
-        "n_benign": 219,
-        "metric_1": f"86cl_AUROC={a6['am_loco_oof_auroc_86clusters_5aa']:.4f}; union15AA={a6['am_loco_oof_auroc_strict_union_15aa_clusters']:.4f}; union30AA={a6['am_loco_oof_auroc_strict_union_30aa_clusters']:.4f}",
-        "metric_2": f"ARI_2884={cp_a['exact_reconstruction_ari_2884']:.4f}, ARI_360={cp_a['exact_reconstruction_ari_360']:.4f} (238/86 exact vs 59/{cp_a['contrast_all_annotated_aa_ari_360']:.4f} all-aa, 87/{cp_a['contrast_missense_only_aa_ari_360']:.4f} missense-only); seq-only 5/15/30aa={cp_a['seq_only_5aa_on_360']}/{cp_a['seq_only_15aa_on_360']}/{cp_a['seq_only_30aa_on_360']}; direct <=5aa splits={cp_a['direct_le5aa_splits_across_5folds']}",
+        "item": f"Spatial clustering provenance & AlphaMissense + LOCO CV ({n_comp_s8} bridged vs {n15} union-15aa vs {n30} union-30aa)",
+        "n_pathogenic": n_p_bm,
+        "n_benign": n_b_bm,
+        "metric_1": f"{n_comp_s8}cl_AUROC={a6['am_loco_oof_auroc_86clusters_5aa']:.4f}; union15AA={a6['am_loco_oof_auroc_strict_union_15aa_clusters']:.4f}; union30AA={a6['am_loco_oof_auroc_strict_union_30aa_clusters']:.4f}",
+        "metric_2": f"ARI_{n_lab_s8}={cp_a['exact_reconstruction_ari_2884']:.4f}, ARI_{n_bm}={cp_a['exact_reconstruction_ari_360']:.4f} ({n_tot_c_s8}/{n_comp_s8} exact vs {cp_a['contrast_all_annotated_aa_components_360']}/{cp_a['contrast_all_annotated_aa_ari_360']:.4f} all-aa, {cp_a['contrast_missense_only_aa_components_360']}/{cp_a['contrast_missense_only_aa_ari_360']:.4f} missense-only); seq-only 5/15/30aa={cp_a['seq_only_5aa_on_360']}/{cp_a['seq_only_15aa_on_360']}/{cp_a['seq_only_30aa_on_360']}; direct <=5aa splits={cp_a['direct_le5aa_splits_across_5folds']}",
         "detail": (
             f"{cp_a['formation_rule']} Component sizes range {csz['min']}-{csz['max']} (median {csz['median']:.0f}, {csz['n_singletons']} singletons); "
             f"single-linkage chaining spans up to {top2_sp[0]['span_aa']} residues (aa {top2_sp[0]['aa_min']}-{top2_sp[0]['aa_max']}, {top2_sp[0]['n_alleles']} alleles) "
@@ -1012,7 +1153,7 @@ def main() -> None:
             f"joins {cp_a['concrete_stop_gained_bridge_example']['missense_variant']} across {cp_a['concrete_stop_gained_bridge_example']['genomic_distance_bp']} bp "
             f"({cp_a['concrete_stop_gained_bridge_example']['residue_distance_aa']} aa, {cp_a['concrete_stop_gained_bridge_example']['component_id']}). "
             f"Figure 1B 25-observed-position rolling window: {f1w['n_full_25pos_windows']} windows spanning {f1w['span_min_aa']}-{f1w['span_max_aa']} aa (median {f1w['span_median_aa']:.0f}). "
-            f"LOCO vs RMC rho={f1w['loco_vs_rmc_rho_360']:.4f} on n=360 controls vs {f1w['loco_vs_rmc_rho_4386']:.4f} on n=4,386 catalogued missense alleles."
+            f"LOCO vs RMC rho={f1w['loco_vs_rmc_rho_360']:.4f} on n={n_bm} controls."
         ),
     })
     for _, r in s18b.iterrows():
@@ -1038,6 +1179,16 @@ def main() -> None:
         txt = txt.replace("Table S12B and Table S16C", "Tables S4 and S5")
         txt = txt.replace("Table S12B", "Table S4")
         txt = txt.replace("Table S16C", "Table S5")
+        txt = txt.replace("adopted_clinical_bp4_sup", "modeled_bp4_sup_ceiling")
+        txt = txt.replace("ADOPTED_safe_GW_BP4_le_0p1690", "GW_reference_BP4_le_0p1690")
+        txt = txt.replace("ADOPTED safe GW BP4 <=0.1690", "GW reference BP4 ceiling <=0.1690")
+        txt = txt.replace("ADOPTED_safe_GW", "GW_reference_ceiling")
+        txt = txt.replace("Operational_DYNC1H1_BP4_Supporting_see_Tables S4 and S5", "Empirical_W50_BP4_Supporting_model_scenario_see_Tables_S4_and_S5")
+        txt = txt.replace("Adopted fixed genome-wide safe BP4 guardrail", "Modeled fixed genome-wide BP4 ceiling")
+        txt = txt.replace("Adopted clinical guardrail retains", "Modeled reference ceiling retains")
+        txt = txt.replace("Pre-specified clinical guardrail:", "Modeled reference ceiling:")
+        txt = txt.replace("NOT adopted", "not retained in reference ceiling")
+        txt = txt.replace("adopted safe genome-wide BP4", "reference genome-wide BP4 ceiling")
         return txt
 
     for _, r in s15a.iterrows():
@@ -1045,7 +1196,7 @@ def main() -> None:
             continue
         summary_txt = _clean_legacy_refs("; ".join(f"{c}={r[c]}" for c in s15a.columns[1:] if pd.notna(r[c])))
         s9_rows.append({
-            "section": "Outer_500_Bootstrap_W50_and_EB_Shrinkage",
+            "section": "Outer_500_Bootstrap_W50_and_EB_Shrinkage_n360_Ref",
             "predictor_or_stratum": str(r.iloc[0]),
             "summary": summary_txt,
         })
@@ -1067,10 +1218,10 @@ def main() -> None:
             continue
         raw_sum = _clean_legacy_refs("; ".join(f"{c}={r[c]}" for c in s12c.columns[3:] if pd.notna(r[c])))
         if sec == "Nested 5-Fold OOF" and "91/141" in raw_sum:
-            raw_sum = "[Evidence-tier OOF calibration endpoint (91/2), distinct from Table 1 specificity operating-threshold OOF (91/4)] " + raw_sum
+            raw_sum = "[Historical n=360 evidence-tier OOF calibration endpoint (91/2), distinct from Table S20 specificity operating-threshold OOF] " + raw_sum
         s9_rows.append({
-            "section": f"Spectrum_Circularity_{sec}",
-            "predictor_or_stratum": f"{r.iloc[1]} | {r.iloc[2]}" if len(r) > 2 else sec,
+            "section": f"Spectrum_Circularity_{sec}_n360_Ref",
+            "predictor_or_stratum": _clean_legacy_refs(f"{r.iloc[1]} | {r.iloc[2]}" if len(r) > 2 else sec),
             "summary": raw_sum,
         })
     # Append internal 5-fold OOF Platt BP4 recalibration and q99 operating-rule specificity summary.
@@ -1095,19 +1246,15 @@ def main() -> None:
         ),
     })
     bi361 = a6["benchmark_inclusion_and_n361_sensitivity"]
-    n361 = bi361["n361_sensitivity"]
+    vr = bi361["v9_5_0_restoration_summary"]
     s9_rows.append({
-        "section": "Benchmark_Inclusion_and_n361_Sensitivity",
-        "predictor_or_stratum": "360 alleles (359 unique substitutions; p.Phe623Leu x2) vs n=361 including restored 1-star LP p.Tyr970Cys",
+        "section": "Benchmark_Inclusion_and_v9_5_0_Restoration_Audit",
+        "predictor_or_stratum": f"{n_bm} alleles ({bi361['n_unique_amino_acid_substitutions']} unique substitutions; p.Phe623Leu x2) after restoring 250 exons 11/46-48 small variants",
         "summary": (
-            f"Restored 1-star LP allele c.2909A>G (p.Tyr970Cys, AM=0.7592, REVEL=0.722, AC=0) was added after the n=360 benchmark and 86-component CV splits were frozen. "
-            f"Including p.Tyr970Cys (n=361: 142 P / 219 B): AM AUROC {n361['am_auroc_360']:.4f} -> {n361['am_auroc_361']:.4f}, "
-            f"REVEL AUROC {n361['revel_auroc_360']:.4f} -> {n361['revel_auroc_361']:.4f}; "
-            f"Matched Platt PP3 Mod (AM {n361['am_platt_pp3_mod_361']:.4f}, REVEL {n361['revel_platt_pp3_mod_361']:.4f}) and "
-            f"Matched Logit-SkewNorm PP3 Mod (AM {n361['am_logitskew_pp3_mod_361']:.4f}, REVEL {n361['revel_logitskew_pp3_mod_361']:.4f}) remain invariant; "
-            f"strict >=1-star inclusion reduces Hoang disjoint H4 to n=3 (3/3 AM GW/PredictMD/Platt, 1/3 W=50, 3/3 calibrated REVEL). "
-            f"8/9 unlabeled homozygotes (all PASS) are nested within the 2,085 VUS/Conflicting set (only non-PASS p.Glu188Asp lies outside); "
-            f"3 of 2,085 VUS share amino-acid substitutions with benchmark alleles ({', '.join(bi361['vus_2085_sharing_benchmark_hgvs_p'])})."
+            f"{vr['provenance_note']} Restored >=1-star P/LP ({', '.join(vr['restored_plp'])}) and B/LB ({', '.join(vr['restored_blb'])}) expand the primary benchmark to "
+            f"n={n_bm} ({n_p_bm} P / {n_b_bm} B, {vr['n_components']} bridged components) and move p.Tyr970Cys into the primary benchmark (leaving 3 >5-residue disjoint Hoang constructs). "
+            f"8/9 unlabeled homozygotes (all PASS) are nested within the {n_vus:,} unresolved missense set (only non-PASS p.Glu188Asp lies outside); "
+            f"{len(bi361['vus_2085_sharing_benchmark_hgvs_p'])} of {n_vus:,} unresolved alleles share amino-acid substitutions with benchmark alleles ({', '.join(bi361['vus_2085_sharing_benchmark_hgvs_p'])})."
         ),
     })
     psr = a6["oof_proper_scoring_rules_5fold"]
@@ -1115,23 +1262,23 @@ def main() -> None:
         rp = psr[t_ps]
         s9_rows.append({
             "section": "Internal_5Fold_OOF_Proper_Scoring_Rules",
-            "predictor_or_stratum": f"{t_ps} 5-fold grouped OOF Brier score, log-loss, and calibration slope (training-only 512-pt isotonic grid; n=360)",
+            "predictor_or_stratum": f"{t_ps} 5-fold grouped OOF Brier score, log-loss, and calibration slope (training-only 512-pt isotonic grid; n={n_bm})",
             "summary": (
                 f"Matched Platt: Brier {rp['Matched_Platt']['oof_brier']:.4f}, log-loss {rp['Matched_Platt']['oof_log_loss']:.4f}, cal slope {rp['Matched_Platt']['oof_cal_slope']:.3f}; "
                 f"Matched Logit-SkewNorm: Brier {rp['Matched_Logit_SkewNorm']['oof_brier']:.4f}, log-loss {rp['Matched_Logit_SkewNorm']['oof_log_loss']:.4f}, cal slope {rp['Matched_Logit_SkewNorm']['oof_cal_slope']:.3f}; "
-                f"Raw-SkewNorm: Brier {rp['Raw_SkewNorm']['oof_brier']:.4f}, log-loss {rp['Raw_SkewNorm']['oof_log_loss']:.4f}, cal slope {rp['Raw_SkewNorm']['oof_cal_slope']:.3f} (evaluated at internal training-fold prevalence 141/360 ~39%, not clinical prior 4.41%)."
+                f"Raw-SkewNorm: Brier {rp['Raw_SkewNorm']['oof_brier']:.4f}, log-loss {rp['Raw_SkewNorm']['oof_log_loss']:.4f}, cal slope {rp['Raw_SkewNorm']['oof_cal_slope']:.3f} (evaluated at internal training-fold prevalence {n_p_bm}/{n_bm} ~{100.0*n_p_bm/n_bm:.1f}%, not clinical prior 4.41%)."
             ),
         })
     c360 = a6.get("circularity_360_provenance_audit", {})
     if c360:
         s9_rows.append({
-            "section": "Circularity_360_Control_Provenance_Audit",
-            "predictor_or_stratum": "Per-control ClinVar SCV provenance file (clinvar_360_circularity_provenance.csv; n=360)",
+            "section": "Circularity_Control_Provenance_Audit",
+            "predictor_or_stratum": f"Per-control ClinVar SCV provenance file (clinvar_360_circularity_provenance.csv; n={n_bm})",
             "summary": (
                 f"Without recorded computational citation: n={c360['n_no_recorded_insilico']} ({c360['n_no_recorded_insilico_p']} P / {c360['n_no_recorded_insilico_b']} B; "
-                f"AM AUROC {c360['n225_am_auroc']:.4f}, REVEL {c360['n225_revel_auroc']:.4f}; absence of citation does not prove computational independence); "
+                f"AM AUROC {c360['n225_am_auroc']:.4f}, REVEL {c360['n225_revel_auroc']:.4f}; absence of citation reflects automated SCV text search scope); "
                 f"Benign plus functional/segregation/de-novo pathogenic: n={c360['n_alt_evidence_p_vs_all_b']} ({c360['n_alt_evidence_p']} P / {c360['n_alt_evidence_b']} B; "
-                f"AM AUROC {c360['n316_am_auroc']:.4f}, REVEL {c360['n316_revel_auroc']:.4f}). Full per-control inclusion/exclusion list archived in 03_Frozen_Data_and_Extracts/clinvar_360_circularity_provenance.csv."
+                f"AM AUROC {c360['n316_am_auroc']:.4f}, REVEL {c360['n316_revel_auroc']:.4f}). Full per-control inclusion/exclusion list archived in Zenodo companion archive."
             ),
         })
     ts9 = pd.DataFrame(s9_rows)
@@ -1202,9 +1349,15 @@ def main() -> None:
         s17_raw["mutant_residue_matched_nonbenign_n15"].astype(str).str.lower().isin(["true", "1", "yes"])
         & (s17_raw["human_hgvs_p"] != "p.Val2734Met")
     )
-    # Exact amino-acid substitution benchmark matching and symmetric >5 aa disjoint partition.
+    # Exact amino-acid substitution vs nucleotide allele benchmark matching and symmetric >5-residue disjoint partition.
     ts11_dmin = [int(np.min(np.abs(bm_aa_arr - int(a)))) for a in ts11["aa_pos"].astype(int)]
     ts11.insert(9, "nearest_benchmark_aa_dist", ts11_dmin)
+    ts11.insert(10, "benchmark_nucleotide_allele_match", [
+        "c.2019G>T (1-star LP, V3COMP_0030; alternate c.2019G>C is 0-star VUS)"
+        if str(hp11) == "p.Trp673Cys"
+        else ("; ".join(sorted(bm.loc[bm["hgvs_p"].astype(str) == str(hp11), "hgvs_c"].astype(str).tolist())) if str(hp11) in bm_hp_set else "None")
+        for hp11 in ts11["human_hgvs_p"]
+    ])
     new_bm_status = []
     for _, r11 in ts11.iterrows():
         hp11 = str(r11["human_hgvs_p"])
@@ -1212,21 +1365,22 @@ def main() -> None:
         if hp11 == "p.Val236Ile":
             new_bm_status.append("Benign_Control_0 (>=1-star B/LB)")
         elif hp11 == "p.Trp673Cys":
-            new_bm_status.append("In_Benchmark (>=1-star P/LP; c.2019G>T, V3COMP_0030)")
+            new_bm_status.append("In_Benchmark_by_Substitution (>=1-star LP c.2019G>T)")
         elif hp11 in bm_hp_set:
             new_bm_status.append("In_Benchmark (>=1-star P/LP)")
         elif hp11 == "p.Val2734Met":
             new_bm_status.append("Excluded_Polymorphism (gnomAD AC=314)")
         elif d11 <= 5:
-            new_bm_status.append(f"Out_of_Benchmark_ProxNbr ({d11} aa from benchmark)")
+            new_bm_status.append(f"Out_of_Benchmark_ProxNbr ({d11} residues from benchmark)")
         else:
-            new_bm_status.append(f"Out_of_Benchmark_Disjoint ({d11} aa from benchmark)")
+            new_bm_status.append(f"Out_of_Benchmark_Disjoint (>{5} residues: {d11} residues from benchmark)")
     ts11["benchmark_membership"] = new_bm_status
+    ts11.loc[ts11["human_hgvs_p"] == "p.Trp673Cys", "clinvar_clinsig"] = "Likely pathogenic (c.2019G>T, 1-star) / VUS (c.2019G>C, 0-star)"
     ts11.loc[ts11["human_hgvs_p"] == "p.Trp673Cys", "note"] = (
-        "Reclassified to in-benchmark (n=9): amino-acid substitution p.Trp673Cys is encoded in the frozen n=360 benchmark by 1-star LP c.2019G>T (V3COMP_0030); upstream seed table matched 0-star VUS c.2019G>C."
+        f"Classified as in-benchmark by amino-acid substitution (n=9): p.Trp673Cys is encoded in the n={n_bm} benchmark by 1-star LP c.2019G>T (alternate nucleotide allele c.2019G>C is a 0-star VUS)."
     )
     ts11.loc[ts11["human_hgvs_p"] == "p.Lys129Ile", "note"] = (
-        "Same-codon proximal construct (0 aa to benchmark pathogenic allele p.Lys129Glu, V3COMP_0010); excluded from strictly component-disjoint M4 (n=4) symmetrically with Hoang H4."
+        "Same-codon proximal construct (0 residues to benchmark pathogenic allele p.Lys129Glu); excluded from >5-residue disjoint M4 (n=4) symmetrically with Hoang."
     )
     ts11.loc[ts11["human_hgvs_p"] == "p.Val2734Met", "note"] = (
         "Excluded from primary n=14 but retained in n=15 sensitivity (partial rho=0.423, P=0.131, df=12): gnomAD v4.1 AC=314 polymorphism (AF ~2e-4, ClinVar Conflicting)"
@@ -1289,7 +1443,7 @@ def main() -> None:
             aa_val = 3948
         vep_c = "frameshift_variant" if ("fs" in hp_val or "delins" in hp_val or "del" in hc_str or "dup" in hc_str or "ins" in hc_str) else "stop_gained"
         s13_rows.append({
-            "cohort": "ClinVar_PLP_Benchmark_PTV (n=15)",
+            "cohort": f"ClinVar_PLP_Benchmark_PTV (n={len(s18a_m)})",
             "transcript_id": "ENST00000360184",
             "curated_vep_class": "ClinVar_PLP_Coding_PTV",
             "variant_or_hgvs_c": hc_str,
@@ -1481,7 +1635,7 @@ def main() -> None:
 
     # Verify Table S4 zero-P rows display "not informative" in cluster_90_bound.
     s4_chk = pd.read_csv(TABLES_DIR / "Table_S4_Local_Interval_LR_and_Strong_Audit.csv")
-    zero_p_bp4 = s4_chk[(s4_chk["tail"].isin(["BP4_Full_Benchmark_n360", "BP4_Target_AC0_136P_21B"])) & (s4_chk["n_pathogenic"] == 0)]
+    zero_p_bp4 = s4_chk[(s4_chk["tail"].isin([f"BP4_Full_Benchmark_n{n_bm}", f"BP4_Target_AC0_{n_p_ac0}P_{n_b_ac0}B"])) & (s4_chk["n_pathogenic"] == 0)]
     assert (zero_p_bp4["cluster_90_bound"] == "not informative").all(), "Zero-P BP4 rows must display 'not informative' for bootstrap upper bound!"
 
     print(json.dumps({

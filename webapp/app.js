@@ -41,14 +41,14 @@
 
   const GLOSSARY_TIPS = {
     atlas: {
-      title: "4,386 Cataloged DYNC1H1 Missense Alleles",
-      body: "All coding missense alleles harmonized across ClinVar, LOVD v3, gnomAD v4.1, and literature (2011 to 2026) on GRCh38 MANE Select NM_001376.5 (4,646 aa). 4,378 have complete predictor and integrative ensemble scores; 8 multinucleotide substitutions lack dbNSFP scores.",
+      title: "4,435 Cataloged DYNC1H1 Missense Alleles",
+      body: "All coding missense alleles harmonized across ClinVar, LOVD v3, gnomAD v4.1, and literature (2011 to 2026) on GRCh38 MANE Select NM_001376.5 (4,646 aa). 4,427 have complete predictor and integrative ensemble scores; 8 multinucleotide substitutions lack dbNSFP scores.",
       href: "clinical-guide.html#term-mane",
       linkText: "Clinician Guide: MANE Select & Cohort"
     },
     calibrators: {
       title: "Gene-Level ACMG/AMP Calibrator Divergence",
-      body: "Across 2,085 unresolved ClinVar missense alleles, seven gene-level calibrators span 301 AlphaMissense PP3 Moderate calls (14.4%) vs. 204 (9.8%) for REVEL. Between acmgscaler Exact and PredictMD, 300 AlphaMissense alleles change evidence tier vs. 56 for REVEL.",
+      body: "Across 2,175 unresolved ClinVar missense alleles, seven gene-level calibrators span 301 AlphaMissense PP3 Moderate calls (14.4%) vs. 210 (9.7%) for REVEL. Between acmgscaler Exact and PredictMD, 0 AlphaMissense alleles change evidence tier vs. 56 for REVEL.",
       href: "clinical-guide.html#term-calibrators",
       linkText: "Why calibrators diverge"
     },
@@ -59,8 +59,8 @@
       linkText: "Explain Policies 1, 2, and 3"
     },
     stage1c: {
-      title: "Four-Model Integrative Ensemble (v9.4.21: Research Score Only)",
-      body: "Research score (uncalibrated for ACMG/AMP PP3/BP4): deterministic four-model ensemble combining the native dynein structural score, 31-codon LOCO missense depletion, AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC. Reaches AUROC 0.9882 across 360 controls (symmetric 50-group 3D-CV 0.9869; 19-group Joint 30-AA + 3D-CV 0.9875; log loss 0.1422 vs. 0.1644 tuned baseline; default C = 0.5 baseline leads AC = 0 at 0.9800 and 2023 split at 0.989).",
+      title: "Four-Model Integrative Ensemble (v9.5.0: Research Score Only)",
+      body: "Research score (uncalibrated for ACMG/AMP PP3/BP4): deterministic four-model ensemble combining the native dynein structural score, 31-codon LOCO missense depletion, AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC. Reaches AUROC 0.9862 across 368 controls (symmetric 52-group 3D-CV 0.9870; 20-group Joint 30-AA + 3D-CV 0.9873; log loss 0.1505 vs. 0.1746 tuned baseline; default C = 0.5 baseline leads AC = 0 at 0.9782 and 2023 split at 0.989).",
       href: "science-guide.html#section-integrative",
       linkText: "Scientific Theory: Integrative Ensemble"
     },
@@ -72,7 +72,7 @@
     },
     loco: {
       title: "31-Codon Leave-One-Codon-Out (LOCO) Missense Depletion",
-      body: "Smooth CpG-adjusted observed-to-expected gnomAD v4.1 missense depletion in a 31-codon window excluding the focal codon. Tracks 32 piecewise gnomAD v4.1.1 RMC intervals (Spearman rho = 0.776 on controls, 0.745 across 4,386 alleles).",
+      body: "Smooth CpG-adjusted observed-to-expected gnomAD v4.1 missense depletion in a 31-codon window excluding the focal codon. Tracks 32 piecewise gnomAD v4.1.1 RMC intervals (Spearman rho = 0.779 on controls, 0.747 across 4,435 alleles).",
       href: "clinical-guide.html#term-loco",
       linkText: "Explain LOCO regional constraint"
     },
@@ -84,7 +84,7 @@
     },
     hi0: {
       title: "ClinGen Haploinsufficiency Score 0 (LoF Evaluation)",
-      body: "Dominant DYNC1H1 disease acts predominantly via missense dominant-negative or altered-function mechanisms. 112 gnomAD v4.1 PASS HC-LOFTEE variants overlap 15 ClinVar PTVs in 3n exon phase (P = 0.171 / disjoint 0.252) and domain distribution (P = 0.278), requiring case-level PVS1 review.",
+      body: "Dominant DYNC1H1 disease acts predominantly via missense dominant-negative or altered-function mechanisms. 112 gnomAD v4.1 PASS HC-LOFTEE variants overlap 18 ClinVar PTVs in 3n exon phase (P = 0.171 / disjoint 0.252) and domain distribution (P = 0.278), requiring case-level PVS1 review.",
       href: "clinical-guide.html#term-hi0",
       linkText: "Explain ClinGen HI = 0"
     }
@@ -283,7 +283,7 @@
       const qClean = variantOrQuery.trim();
       subject = `DYNC1H1 Novel/Unlisted Variant Collaboration: ${qClean}`;
       details = [
-        `- Searched variant (not yet in 4,386-allele atlas): ${qClean}`,
+        `- Searched variant (not yet in 4,435-allele atlas): ${qClean}`,
         "- HGVS NM_001376.5 c. / p. (if available): ",
         "- Inheritance / Segregation: ",
         "- Clinical category & Brain MRI status: ",
@@ -377,7 +377,7 @@
       return `<div class="calib-cell"><span class="cname">${esc(c.short)}</span><span class="tag ${res.cls}">${esc(res.code)}</span></div>`;
     }).join("");
 
-    // Policy simulator rows (GW, 86-Cluster, PredictMD, Exact): omit net sum when AlphaMissense is missing (unscored MNVs)
+    // Policy simulator rows (GW, 89-Cluster, PredictMD, Exact): omit net sum when AlphaMissense is missing (unscored MNVs)
     const polCals = ["gw", "cluster86", "predictmd", "exact"].map((id) => amCals.find((c) => c.id === id));
     const polHtml = polCals.map((c) => {
       if (v.am === null || v.am === undefined) {
@@ -443,7 +443,7 @@
           </div>
           ${v.ag2.ev ? `<p style="margin:0.25rem 0 0;font-size:0.79rem;color:var(--fg-muted)"><strong>Predicted Event:</strong> <code>${esc(v.ag2.ev)}</code> &middot; <strong>Protein Effect:</strong> ${esc(v.ag2.prot)} &middot; <strong>Median Share:</strong> ${v.ag2.frac !== null ? `${v.ag2.frac}%` : "n/a"} (peak: ${esc(v.ag2.peak)}) &middot; <strong>3D Context:</strong> ${esc(v.ag2.d3)}.</p>` : (v.ag2.sc ? `<p style="margin:0.25rem 0 0;font-size:0.79rem;color:var(--fg-muted)">Discretely scanned across 17 GTEx/ENCODE RNA-seq tracks (90-allele prioritized screen): no cataloged cis-local aberrant junction met the &ge;0.50 raw prefilter.</p>` : `<p style="margin:0.25rem 0 0;font-size:0.79rem;color:var(--fg-muted)">Evaluated by canonical flanking-junction and 500-nt splice-site usage screening only (396-allele clinical/reference subset; not part of the 90-allele discrete aberrant-junction scan).</p>`)}
         </div>`
-      : `<p class="mt-sm" style="font-size:0.79rem;color:var(--fg-muted)"><strong>AlphaGenome 2 Splicing Screen:</strong> Not in the 486-allele prioritized reference/literature/splice-alert screen (see SpliceAI score above; global addition left ClinVar discrimination unchanged).</p>`;
+      : `<p class="mt-sm" style="font-size:0.79rem;color:var(--fg-muted)"><strong>AlphaGenome 2 Splicing Screen:</strong> Not in the 497-allele prioritized reference/literature/splice-alert screen (see SpliceAI score above; global addition left ClinVar discrimination unchanged).</p>`;
 
     host.innerHTML = `
       <div class="detail-card" aria-live="polite">
@@ -469,7 +469,7 @@
         ${alerts.join("")}
 
         <div class="detail-grid">
-          <div class="detail-stat"><span>Integrative Ensemble (v9.4.21) <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s1c)}</strong></div>
+          <div class="detail-stat"><span>Integrative Ensemble (v9.5.0) <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s1c)}</strong></div>
           <div class="detail-stat"><span>Baseline Integrative Model <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s0)}</strong></div>
           <div class="detail-stat"><span>Dynein Structural Score</span><strong>${fmt(v.t1a)}</strong></div>
           <div class="detail-stat"><span>31-Codon LOCO</span><strong>${fmt(v.loco)}</strong></div>
@@ -543,7 +543,7 @@
   }
 
   /* ========================================================================
-   * 4. Filter, Sort & Render 4,386 Variant Table
+   * 4. Filter, Sort & Render 4,435 Variant Table
    * ====================================================================== */
   function applyFilters() {
     const q = (document.getElementById("var-search")?.value || "").trim().toLowerCase();
@@ -602,7 +602,7 @@
         <tr>
           <td colspan="9">
             <div class="empty-state-box">
-              <p><strong>No matching cataloged missense allele found${qLabel}</strong> in the 4,386-variant atlas. Novel or uncataloged <em>DYNC1H1</em> variants are not computed automatically in the browser.</p>
+              <p><strong>No matching cataloged missense allele found${qLabel}</strong> in the 4,435-variant atlas. Novel or uncataloged <em>DYNC1H1</em> variants are not computed automatically in the browser.</p>
               <p>If you are evaluating a novel or uncertain clinical or research variant, we welcome strictly de-identified scientific or clinical collaboration.</p>
               <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                 <a class="btn btn-primary" href="${buildCollabMailto(rawQ)}">Collaborate / Inquire${rawQ ? ` on ${esc(rawQ)}` : ""} (De-Identified)</a>
@@ -622,15 +622,15 @@
       const cEx = classifyScore(v.am, ex);
       let badge = "";
       if (v.bm === "P") {
-        badge = `<span class="tag tag-red">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-violet" title="Included in 360-allele ClinVar reference benchmark">Ref BM</span>`;
+        badge = `<span class="tag tag-red">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-violet" title="Included in 368-allele ClinVar reference benchmark">Ref BM</span>`;
       } else if (v.bm === "B") {
-        badge = `<span class="tag tag-teal">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-violet" title="Included in 360-allele ClinVar reference benchmark">Ref BM</span>`;
+        badge = `<span class="tag tag-teal">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-violet" title="Included in 368-allele ClinVar reference benchmark">Ref BM</span>`;
       } else if (v.vus) {
         badge = `<span class="tag tag-amber">VUS/Conf</span>`;
       } else if (/pathogenic/i.test(v.cv) && !/conflicting/i.test(v.cv)) {
-        badge = `<span class="tag tag-red">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-muted" title="Classified in ClinVar, outside 360-allele 1-star benchmark">Non-BM</span>`;
+        badge = `<span class="tag tag-red">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-muted" title="Classified in ClinVar, outside 368-allele 1-star benchmark">Non-BM</span>`;
       } else if (/benign/i.test(v.cv) && !/conflicting/i.test(v.cv)) {
-        badge = `<span class="tag tag-teal">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-muted" title="Classified in ClinVar, outside 360-allele 1-star benchmark">Non-BM</span>`;
+        badge = `<span class="tag tag-teal">${esc(v.cv)} (${v.st}&#9733;)</span> <span class="tag tag-muted" title="Classified in ClinVar, outside 368-allele 1-star benchmark">Non-BM</span>`;
       } else if (v.cv === "LOVD_v3_Only") {
         badge = `<span class="tag tag-muted">LOVD v3 only</span>`;
       } else {
@@ -849,7 +849,7 @@
         <div><dt>Conformational State</dt><dd>${currentPdbState === "on" ? "Activated ON-DDA-LIS1 Complex" : "Autoinhibited OFF-Phi Particle"}</dd></div>
         <div><dt>Dynein Region</dt><dd>${esc(domObj.name)} (aa ${domObj.start} to ${domObj.end})</dd></div>
         <div><dt>Mechanistic Role</dt><dd style="font-weight:400;font-size:0.82rem;">${esc(domObj.role)}</dd></div>
-        <div><dt>Cataloged Missense at Codon ${r}</dt><dd>${matching.length > 0 ? matching.map((x) => `${esc(x.p)} [${esc(x.c)}] (Ensemble ${fmt(x.s1c)})`).join("; ") : "None in 4,386 cataloged alleles"}</dd></div>
+        <div><dt>Cataloged Missense at Codon ${r}</dt><dd>${matching.length > 0 ? matching.map((x) => `${esc(x.p)} [${esc(x.c)}] (Ensemble ${fmt(x.s1c)})`).join("; ") : "None in 4,435 cataloged alleles"}</dd></div>
       `;
     }
 
@@ -918,7 +918,7 @@
 
     try {
       const [vResp, sResp] = await Promise.all([
-        fetch("webapp/data/variants_4386.json"),
+        fetch("webapp/data/variants_4435.json"),
         fetch("webapp/data/summary_v9.json")
       ]);
       variants = await vResp.json();

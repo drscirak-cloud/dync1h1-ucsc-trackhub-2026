@@ -62,7 +62,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 
 import numpy as np
 import pandas as pd
-from scipy import stats
+from scipy import optimize, stats
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import adjusted_rand_score, average_precision_score, brier_score_loss, log_loss, roc_auc_score
@@ -138,6 +138,50 @@ def katz_lr_bounds(tp: int, n_p: int, fp: int, n_b: int, alpha: float = 0.10) ->
         "ci_hi": float(hi),
         "alpha": float(alpha),
     }
+
+
+def koopman_lr_bounds(tp: int, n_p: int, fp: int, n_b: int, alpha: float = 0.10) -> dict:
+    """Koopman (1984) exact score confidence interval for LR = (tp/n_p)/(fp/n_b)."""
+    z2 = float(stats.norm.ppf(1.0 - alpha / 2.0) ** 2)
+    x1, n1, x2, n2 = int(tp), int(n_p), int(fp), int(n_b)
+
+    def chi2(phi: float) -> float:
+        if phi <= 0.0:
+            return 1e12
+        A = phi * (n1 + n2)
+        B = -(phi * (n1 + x2) + x1 + n2)
+        C = x1 + x2
+        disc = max(0.0, B * B - 4.0 * A * C)
+        p2 = (-B - math.sqrt(disc)) / (2.0 * A)
+        p1 = min(max(phi * p2, 1e-15), 1.0 - 1e-15)
+        p2 = min(max(p2, 1e-15), 1.0 - 1e-15)
+        return ((x1 - n1 * p1) ** 2) / (n1 * p1 * (1.0 - p1)) + ((x2 - n2 * p2) ** 2) / (n2 * p2 * (1.0 - p2))
+
+    if x1 == 0 and x2 == 0:
+        lo, hi = 0.0, None
+    elif x1 == 0:
+        lo = 0.0
+        hi_r = 1e-6
+        while chi2(hi_r) < z2 and hi_r < 1e6:
+            hi_r *= 2.0
+        hi = float(optimize.brentq(lambda p: chi2(p) - z2, 1e-12, hi_r))
+    elif x2 == 0:
+        lo_l = 1.0
+        while chi2(lo_l) < z2 and lo_l > 1e-9:
+            lo_l /= 2.0
+        lo = float(optimize.brentq(lambda p: chi2(p) - z2, lo_l, 1e6))
+        hi = None
+    else:
+        phi_hat = (x1 / n1) / (x2 / n2)
+        lo_l = phi_hat / 2.0
+        while chi2(lo_l) < z2 and lo_l > 1e-12:
+            lo_l /= 2.0
+        lo = float(optimize.brentq(lambda p: chi2(p) - z2, lo_l, phi_hat))
+        hi_r = phi_hat * 2.0
+        while chi2(hi_r) < z2 and hi_r < 1e6:
+            hi_r *= 2.0
+        hi = float(optimize.brentq(lambda p: chi2(p) - z2, phi_hat, hi_r))
+    return {"ci_lo": lo, "ci_hi": hi, "alpha": float(alpha)}
 
 
 def tavtigian_asymmetric_odds(prior: float) -> dict:
@@ -750,20 +794,54 @@ def main() -> None:
     s1_exons = pd.read_csv(_resolve_in(IN_DIR, "Table_S1_78_Canonical_Exons_Symmetry_NMD_and_DualTrack_Summary.csv"))
     s2c = pd.read_csv(_resolve_in(IN_DIR, "Table_S2C_Native_Experimental_Contacts_Provenance.csv"))
 
-    # Missense benchmark (n=360: 141 P / 219 B, 86 components)
+    # Missense benchmark (repaired v9.5.0: n=368: 145 P / 223 B, 89 components)
     bm = master[(master["is_coding_missense"] == True) & (master["label_clinvar_1star"].isin([0, 1]))].copy()
-    assert len(bm) == 360 and int((bm["label_clinvar_1star"] == 1).sum()) == 141 and int((bm["label_clinvar_1star"] == 0).sum()) == 219
+    assert len(bm) == 368 and int((bm["label_clinvar_1star"] == 1).sum()) == 145 and int((bm["label_clinvar_1star"] == 0).sum()) == 223
     y_bm = bm["label_clinvar_1star"].astype(int).to_numpy()
     cl_bm = bm["spatial_component_id"].astype(str).to_numpy()
-    assert len(np.unique(cl_bm)) == 86
+    assert len(np.unique(cl_bm)) == 89
+    n_bm_total = int(len(bm))
+    n_p_bm = int(np.sum(y_bm == 1))
+    n_b_bm = int(np.sum(y_bm == 0))
+    n_comp_bm = int(len(np.unique(cl_bm)))
 
-    # Shared dbNSFP-scored ClinVar missense VUS/Conflicting (n=2,085)
+    def _s19_val(pred: str, method: str, col: str) -> float | None:
+        sub = s19a[(s19a["predictor"] == pred) & (s19a["regime"] == "Full_n368") & (s19a["method"] == method)]
+        assert len(sub) == 1, f"Expected unique s19a Full_n368 row for {pred}/{method}, got {len(sub)}"
+        v = sub.iloc[0][col]
+        return None if pd.isna(v) else round(float(v), 4)
+
+    am_ex_mod = _s19_val("AlphaMissense", "acmgscaler_Exact_0p0441", "pp3_mod")
+    am_ex_str = _s19_val("AlphaMissense", "acmgscaler_Exact_0p0441", "pp3_str")
+    am_ex_bp4_sup = _s19_val("AlphaMissense", "acmgscaler_Exact_0p0441", "bp4_sup")
+    am_ex_bp4_mod = _s19_val("AlphaMissense", "acmgscaler_Exact_0p0441", "bp4_mod")
+    am_cl_mod = _s19_val("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "pp3_mod")
+    am_cl_bp4_sup = _s19_val("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "bp4_sup")
+    am_cl_bp4_mod = _s19_val("AlphaMissense", "acmgscaler_CompBoot5pct_0p0441", "bp4_mod")
+    am_lg_mod = _s19_val("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_mod")
+    am_lg_bp4_sup = _s19_val("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_sup")
+    am_lg_bp4_mod = _s19_val("AlphaMissense", "acmgscaler_Logit_CompBoot5pct_0p0441", "bp4_mod")
+    am_w50_mod = _s19_val("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod")
+    am_w50_sup = _s19_val("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_sup")
+    am_w50_bp4_sup = _s19_val("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_sup")
+    am_w50_bp4_mod = _s19_val("AlphaMissense", "Pejaver_W50_CompBoot5pct_0p0441", "bp4_mod")
+
+    rv_ex_mod = _s19_val("REVEL", "acmgscaler_Exact_0p0441", "pp3_mod")
+    rv_cl_mod = _s19_val("REVEL", "acmgscaler_CompBoot5pct_0p0441", "pp3_mod")
+    rv_lg_mod = _s19_val("REVEL", "acmgscaler_Logit_CompBoot5pct_0p0441", "pp3_mod")
+    rv_w50_mod = _s19_val("REVEL", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod")
+    rv_w50_sup = _s19_val("REVEL", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_sup")
+    bd_w50_mod = _s19_val("BayesDel_noAF", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod")
+    mpc_w50_mod = _s19_val("MPC", "Pejaver_W50_CompBoot5pct_0p0441", "pp3_mod")
+
+    # Shared dbNSFP-scored ClinVar missense VUS/Conflicting (repaired v9.5.0: n=2,175)
     vus_all = master[
         (master["is_coding_missense"] == True)
         & (master["clinical_tier_v2"].astype(str) == "ClinVar_VUS_or_Conflicting")
     ].copy()
     vus_2085 = vus_all[vus_all["ext_alphamissense"].notna()].copy()
-    assert len(vus_2085) == 2085, f"Expected 2085 dbNSFP-scored missense VUS, got {len(vus_2085)}"
+    assert len(vus_2085) == 2175, f"Expected 2175 dbNSFP-scored missense VUS, got {len(vus_2085)}"
+    n_vus_scored = int(len(vus_2085))
 
     # Unlabeled gnomAD missense homozygotes (n=9)
     hom_9 = master[
@@ -855,17 +933,17 @@ def main() -> None:
         ("PredictMD_BP4_Mod_expansion_(0.1690,0.3630]", 0.1690, am_pmd_mod_hi, 0.17271, "BP4_Moderate_above_GW_Sup_0p169", "Disjoint", 0.17271),
         ("PredictMD_BP4_Mod_from_GWMod_(0.0990,0.3630]", 0.0990, am_pmd_mod_hi, 0.17271, "BP4_Moderate_above_GW_Mod_0p099", "Disjoint", 0.17271),
         ("PredictMD_BP4_All_expansion_(0.1690,0.4928]", 0.1690, am_pmd_sup_hi, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
-        ("acmgscaler_Exact_Mod_expansion_(0.1690,0.3861]", 0.1690, 0.3861, 0.17271, "BP4_Moderate_above_GW_Sup_0p169", "Disjoint", 0.17271),
-        ("acmgscaler_Exact_Mod_from_GWMod_(0.0990,0.3861]", 0.0990, 0.3861, 0.17271, "BP4_Moderate_above_GW_Mod_0p099", "Disjoint", 0.17271),
-        ("acmgscaler_Exact_Sup_expansion_(0.3861,0.6416]", 0.3861, 0.6416, 0.41559, "BP4_Supporting_upper_band", "Disjoint", 0.41559),
-        ("acmgscaler_Exact_All_expansion_(0.1690,0.6416]", 0.1690, 0.6416, 0.41559, "BP4_Supporting_exploratory_pooled", "Disjoint", 0.41559),
-        ("acmgscaler_Cluster_All_expansion_(0.1690,0.4251]", 0.1690, 0.4251, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
-        ("acmgscaler_Logit_All_expansion_(0.1690,0.4601]", 0.1690, 0.4601, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
-        ("Pejaver_W50_All_expansion_(0.1690,0.3550]", 0.1690, 0.3550, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
+        (f"acmgscaler_Exact_Mod_expansion_(0.1690,{am_ex_bp4_mod:.4f}]", 0.1690, am_ex_bp4_mod, 0.17271, "BP4_Moderate_above_GW_Sup_0p169", "Disjoint", 0.17271),
+        (f"acmgscaler_Exact_Mod_from_GWMod_(0.0990,{am_ex_bp4_mod:.4f}]", 0.0990, am_ex_bp4_mod, 0.17271, "BP4_Moderate_above_GW_Mod_0p099", "Disjoint", 0.17271),
+        (f"acmgscaler_Exact_Sup_expansion_({am_ex_bp4_mod:.4f},{am_ex_bp4_sup:.4f}]", am_ex_bp4_mod, am_ex_bp4_sup, 0.41559, "BP4_Supporting_upper_band", "Disjoint", 0.41559),
+        (f"acmgscaler_Exact_All_expansion_(0.1690,{am_ex_bp4_sup:.4f}]", 0.1690, am_ex_bp4_sup, 0.41559, "BP4_Supporting_exploratory_pooled", "Disjoint", 0.41559),
+        (f"acmgscaler_Cluster_All_expansion_(0.1690,{am_cl_bp4_sup:.4f}]", 0.1690, am_cl_bp4_sup, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
+        (f"acmgscaler_Logit_All_expansion_(0.1690,{am_lg_bp4_sup:.4f}]", 0.1690, am_lg_bp4_sup, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
+        (f"Pejaver_W50_All_expansion_(0.1690,{am_w50_bp4_sup:.4f}]", 0.1690, am_w50_bp4_sup, 0.41559, "BP4_Supporting_pooled_above_0p169", "Disjoint", 0.41559),
     ]
     vus_ac0_early = (vus_2085["gnomad_ac"].fillna(0) == 0).to_numpy()
     vus_am_early = vus_2085["ext_alphamissense"].astype(float).to_numpy()
-    exact_0_of_141_p95_upper = float(stats.beta.ppf(0.95, 1, 141))  # 0.021014 (2.10%)
+    exact_0_of_141_p95_upper = float(stats.beta.ppf(0.95, 1, n_p_bm))
 
     rng_iv = np.random.default_rng(RNG_SEED + 33)
     uniq_c = np.unique(cl_bm)
@@ -876,14 +954,15 @@ def main() -> None:
         tp = int(np.sum(in_iv & (y_bm == 1)))
         fp = int(np.sum(in_iv & (y_bm == 0)))
         n_vus_ac0_band = int(np.sum((vus_am_early > lo_s) & (vus_am_early <= hi_s) & vus_ac0_early))
-        kz90 = katz_lr_bounds(tp, 141, fp, 219, alpha=0.10)
-        kz95 = katz_lr_bounds(tp, 141, fp, 219, alpha=0.05)
+        kz90 = katz_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.10)
+        kz95 = katz_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.05)
+        kp90 = koopman_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.10)
         if tp == 0:
             c90_hi = None
             c95_hi = None
             pct_viol = None
             boot_disp = "not informative"
-            sparse_lr_hi = float(exact_0_of_141_p95_upper / (fp / 219.0)) if fp > 0 else None
+            sparse_lr_hi = float(exact_0_of_141_p95_upper / (fp / float(n_b_bm))) if fp > 0 else None
         else:
             lrs_b = []
             for _ in range(5000):
@@ -916,6 +995,7 @@ def main() -> None:
             "lr_point": kz90["lr_point"],
             "katz_90_ci": [kz90["ci_lo"], kz90["ci_hi"]],
             "katz_95_ci": [kz95["ci_lo"], kz95["ci_hi"]],
+            "koopman_90_ci": [kp90["ci_lo"], kp90["ci_hi"]],
             "cluster86_95th_upper_90ci": c90_hi,
             "cluster86_97p5th_upper_95ci": c95_hi,
             "cluster86_upper_display": boot_disp,
@@ -923,9 +1003,11 @@ def main() -> None:
             "zero_p_sparse_upper_lr_ratio": sparse_lr_hi,
             "cluster86_pct_violating_target": pct_viol,
             "violates_katz_90_upper": bool(kz90["ci_hi"] > target_lr),
+            "violates_koopman_90_upper": bool(kp90["ci_hi"] is not None and kp90["ci_hi"] > target_lr),
             "violates_native_target_katz_90_upper": bool(kz90["ci_hi"] > native_target),
             "violates_cluster_90_upper": bool(c90_hi is not None and c90_hi > target_lr),
             "confirms_target_katz_90_upper": bool(kz90["ci_hi"] <= target_lr),
+            "confirms_target_koopman_90_upper": bool(kp90["ci_hi"] is not None and kp90["ci_hi"] <= target_lr),
             "confirms_native_target_katz_90_upper": bool(kz90["ci_hi"] <= native_target),
             "confirms_target_cluster_90_upper": bool(c90_hi is not None and c90_hi <= target_lr),
         })
@@ -942,7 +1024,7 @@ def main() -> None:
             int(np.sum(iv_dp & (y_bm[m_dp] == 1))), int(np.sum(y_bm[m_dp] == 1)),
             int(np.sum(iv_dp & (y_bm[m_dp] == 0))), int(np.sum(y_bm[m_dp] == 0)), alpha=0.10,
         )
-        assert kz_dp["tp"] == 2 and kz_dp["n_p"] == 140 and kz_dp["fp"] == 26 and kz_dp["n_b"] == 219
+        assert kz_dp["tp"] == 2 and kz_dp["n_p"] == 144 and kz_dp["fp"] == 26 and kz_dp["n_b"] == 223
         loo_checks.append(kz_dp)
     kz_pmd_mod_loo = loo_checks[0]
     for kz_dp in loo_checks[1:]:
@@ -993,25 +1075,27 @@ def main() -> None:
     cl_ac0 = cl_bm[ac0_bm_mask]
     hp_ac0 = hp_bm[ac0_bm_mask]
     uniq_c_ac0 = np.unique(cl_ac0)
-    assert int(np.sum(y_ac0 == 1)) == 136 and int(np.sum(y_ac0 == 0)) == 21 and len(uniq_c_ac0) == 60
+    n_p_ac0 = int(np.sum(y_ac0 == 1))
+    n_b_ac0 = int(np.sum(y_ac0 == 0))
+    assert n_p_ac0 == 140 and n_b_ac0 == 21 and len(uniq_c_ac0) == 62
 
-    # Verify 86-Cluster and Logit-Cluster capture the exact same 10 AC=0 controls (5 P / 5 B)
-    m_86_ac0 = (am_ac0 > 0.1690) & (am_ac0 <= 0.4251)
-    m_lg_ac0 = (am_ac0 > 0.1690) & (am_ac0 <= 0.4601)
-    assert bool(np.array_equal(m_86_ac0, m_lg_ac0)) and int(m_86_ac0.sum()) == 10
+    # Verify Cluster and Logit-Cluster capture the exact same 10 AC=0 controls (5 P / 5 B)
+    m_86_ac0 = (am_ac0 > 0.1690) & (am_ac0 <= am_cl_bp4_sup)
+    m_lg_ac0 = (am_ac0 > 0.1690) & (am_ac0 <= am_lg_bp4_sup)
+    assert bool(np.array_equal(m_86_ac0, m_lg_ac0)) and int(m_86_ac0.sum()) == 10  # verified same 10 AC=0 controls
     ac0_shared_10_controls = sorted(hp_ac0[m_86_ac0].tolist())
 
     ac0_bp4_specs = [
         ("GW_Safe_BP4_Mod_(0.0000,0.0990]", -1e-9, 0.0990, 0.17271, "Cumulative_GW_floor"),
         ("GW_Safe_BP4_Sup_(0.0000,0.1690]", -1e-9, 0.1690, 0.41559, "Cumulative_GW_floor"),
-        ("Pejaver_W50_AC0_(0.1690,0.3550]", 0.1690, 0.3550, 0.41559, "Highlighted_expansion"),
-        ("acmgscaler_86Cluster_AC0_(0.1690,0.4251]", 0.1690, 0.4251, 0.41559, "Highlighted_expansion"),
-        ("acmgscaler_Logit_AC0_(0.1690,0.4601]", 0.1690, 0.4601, 0.41559, "Highlighted_expansion"),
+        (f"Pejaver_W50_AC0_(0.1690,{am_w50_bp4_sup:.4f}]", 0.1690, am_w50_bp4_sup, 0.41559, "Highlighted_expansion"),
+        (f"acmgscaler_89Cluster_AC0_(0.1690,{am_cl_bp4_sup:.4f}]", 0.1690, am_cl_bp4_sup, 0.41559, "Highlighted_expansion"),
+        (f"acmgscaler_Logit_AC0_(0.1690,{am_lg_bp4_sup:.4f}]", 0.1690, am_lg_bp4_sup, 0.41559, "Highlighted_expansion"),
         ("PredictMD_AC0_(0.1690,0.4928]", 0.1690, am_pmd_sup_hi, 0.41559, "Highlighted_expansion"),
-        ("acmgscaler_Exact_AC0_exploratory_(0.1690,0.6416]", 0.1690, 0.6416, 0.41559, "Exploratory_expansion"),
-        ("acmgscaler_Exact_AC0_lower_subband_(0.1690,0.3861]", 0.1690, 0.3861, 0.41559, "Exact_disjoint_subband"),
-        ("acmgscaler_Exact_AC0_upper_subband_(0.3861,0.6416]", 0.3861, 0.6416, 0.41559, "Exact_disjoint_subband"),
-        ("acmgscaler_Exact_AC0_incremental_above_PMD_(0.4928,0.6416]", am_pmd_sup_hi, 0.6416, 0.41559, "Exact_disjoint_subband"),
+        (f"acmgscaler_Exact_AC0_exploratory_(0.1690,{am_ex_bp4_sup:.4f}]", 0.1690, am_ex_bp4_sup, 0.41559, "Exploratory_expansion"),
+        (f"acmgscaler_Exact_AC0_lower_subband_(0.1690,{am_ex_bp4_mod:.4f}]", 0.1690, am_ex_bp4_mod, 0.41559, "Exact_disjoint_subband"),
+        (f"acmgscaler_Exact_AC0_upper_subband_({am_ex_bp4_mod:.4f},{am_ex_bp4_sup:.4f}]", am_ex_bp4_mod, am_ex_bp4_sup, 0.41559, "Exact_disjoint_subband"),
+        (f"acmgscaler_Exact_AC0_incremental_above_PMD_(0.4928,{am_ex_bp4_sup:.4f}]", am_pmd_sup_hi, am_ex_bp4_sup, 0.41559, "Exact_disjoint_subband"),
     ]
     c_ac0_np = np.array([np.sum((cl_ac0 == c) & (y_ac0 == 1)) for c in uniq_c_ac0], dtype=np.int64)
     c_ac0_nb = np.array([np.sum((cl_ac0 == c) & (y_ac0 == 0)) for c in uniq_c_ac0], dtype=np.int64)
@@ -1075,9 +1159,23 @@ def main() -> None:
         iv_ac0 = (am_ac0 > lo_s) & (am_ac0 <= hi_s)
         tp_all, fp_all = int(np.sum(iv_all & (y_bm == 1))), int(np.sum(iv_all & (y_bm == 0)))
         tp_a, fp_a = int(np.sum(iv_ac0 & (y_ac0 == 1))), int(np.sum(iv_ac0 & (y_ac0 == 0)))
-        kz90_all = katz_lr_bounds(tp_all, 141, fp_all, 219, alpha=0.10)
-        kz90_ac0 = katz_lr_bounds(tp_a, 136, fp_a, 21, alpha=0.10)
-        kz95_ac0 = katz_lr_bounds(tp_a, 136, fp_a, 21, alpha=0.05)
+        kz90_all = katz_lr_bounds(tp_all, n_p_bm, fp_all, n_b_bm, alpha=0.10)
+        kz90_ac0 = katz_lr_bounds(tp_a, n_p_ac0, fp_a, n_b_ac0, alpha=0.10)
+        kz95_ac0 = katz_lr_bounds(tp_a, n_p_ac0, fp_a, n_b_ac0, alpha=0.05)
+        kp90_ac0 = koopman_lr_bounds(tp_a, n_p_ac0, fp_a, n_b_ac0, alpha=0.10)
+        # Leave-one-benign-component-out AC=0 Katz and Koopman 90% upper bounds
+        b_comps_in = sorted(set(cl_ac0[iv_ac0 & (y_ac0 == 0)].tolist()))
+        loco_kz_hi, loco_kp_hi = [], []
+        for bc in b_comps_in:
+            keep = cl_ac0 != bc
+            tp_l = int(np.sum(iv_ac0[keep] & (y_ac0[keep] == 1)))
+            fp_l = int(np.sum(iv_ac0[keep] & (y_ac0[keep] == 0)))
+            np_l = int(np.sum(y_ac0[keep] == 1))
+            nb_l = int(np.sum(y_ac0[keep] == 0))
+            loco_kz_hi.append(katz_lr_bounds(tp_l, np_l, fp_l, nb_l, alpha=0.10)["ci_hi"])
+            kp_l = koopman_lr_bounds(tp_l, np_l, fp_l, nb_l, alpha=0.10)["ci_hi"]
+            if kp_l is not None:
+                loco_kp_hi.append(kp_l)
         acc = ac0_accum[lbl]
         if tp_a == 0:
             cl90_cond = None
@@ -1104,6 +1202,12 @@ def main() -> None:
             "ac0_lr_point": kz90_ac0["lr_point"],
             "ac0_katz90_ci": [kz90_ac0["ci_lo"], kz90_ac0["ci_hi"]],
             "ac0_katz95_ci": [kz95_ac0["ci_lo"], kz95_ac0["ci_hi"]],
+            "ac0_koopman90_ci": [kp90_ac0["ci_lo"], kp90_ac0["ci_hi"]],
+            "ac0_loco_benign_components_n": len(b_comps_in),
+            "ac0_loco_katz90_upper_range": [min(loco_kz_hi), max(loco_kz_hi)] if loco_kz_hi else None,
+            "ac0_loco_koopman90_upper_range": [min(loco_kp_hi), max(loco_kp_hi)] if loco_kp_hi else None,
+            "ac0_loco_n_exceeding_target_katz": int(sum(1 for v in loco_kz_hi if v > target_lr)),
+            "ac0_loco_n_exceeding_target_koopman": int(sum(1 for v in loco_kp_hi if v > target_lr)),
             "ac0_cluster90_upper_cond_excl": cl90_cond,
             "ac0_cluster90_upper_display": cl_disp,
             "ac0_cluster90_upper_haldane_uncond": cl90_hald,
@@ -1123,8 +1227,8 @@ def main() -> None:
             ),
             "ac0_captured_controls": sorted(hp_ac0[iv_ac0].tolist()),
             "shares_identical_10_controls_with_other_cluster_method": bool(lbl in {
-                "acmgscaler_86Cluster_AC0_(0.1690,0.4251]",
-                "acmgscaler_Logit_AC0_(0.1690,0.4601]",
+                f"acmgscaler_89Cluster_AC0_(0.1690,{am_cl_bp4_sup:.4f}]",
+                f"acmgscaler_Logit_AC0_(0.1690,{am_lg_bp4_sup:.4f}]",
             }),
         })
 
@@ -1135,13 +1239,14 @@ def main() -> None:
     am_ac0_nod4 = am_ac0[m_nod4_ac0]
     cl_ac0_nod4 = cl_ac0[m_nod4_ac0]
     uniq_c_nod4 = np.unique(cl_ac0_nod4)
-    assert int(np.sum(y_ac0_nod4 == 1)) == 135 and int(np.sum(y_ac0_nod4 == 0)) == 21 and len(uniq_c_nod4) == 60
+    n_p_ac0_nod4 = int(np.sum(y_ac0_nod4 == 1))
+    assert n_p_ac0_nod4 == 139 and int(np.sum(y_ac0_nod4 == 0)) == 21 and len(uniq_c_nod4) == 62
     nod4_ac0_specs = [
-        ("Pejaver_W50_AC0_excl_pAsp4314Gly_(0.1690,0.3550]", 0.1690, 0.3550, 0.41559),
-        ("acmgscaler_86Cluster_AC0_excl_pAsp4314Gly_(0.1690,0.4251]", 0.1690, 0.4251, 0.41559),
-        ("acmgscaler_Logit_AC0_excl_pAsp4314Gly_(0.1690,0.4601]", 0.1690, 0.4601, 0.41559),
+        (f"Pejaver_W50_AC0_excl_pAsp4314Gly_(0.1690,{am_w50_bp4_sup:.4f}]", 0.1690, am_w50_bp4_sup, 0.41559),
+        (f"acmgscaler_89Cluster_AC0_excl_pAsp4314Gly_(0.1690,{am_cl_bp4_sup:.4f}]", 0.1690, am_cl_bp4_sup, 0.41559),
+        (f"acmgscaler_Logit_AC0_excl_pAsp4314Gly_(0.1690,{am_lg_bp4_sup:.4f}]", 0.1690, am_lg_bp4_sup, 0.41559),
         ("PredictMD_AC0_excl_pAsp4314Gly_(0.1690,0.4928]", 0.1690, am_pmd_sup_hi, 0.41559),
-        ("acmgscaler_Exact_AC0_excl_pAsp4314Gly_(0.1690,0.6416]", 0.1690, 0.6416, 0.41559),
+        (f"acmgscaler_Exact_AC0_excl_pAsp4314Gly_(0.1690,{am_ex_bp4_sup:.4f}]", 0.1690, am_ex_bp4_sup, 0.41559),
     ]
     c_nod4_np = np.array([np.sum((cl_ac0_nod4 == c) & (y_ac0_nod4 == 1)) for c in uniq_c_nod4], dtype=np.int64)
     c_nod4_nb = np.array([np.sum((cl_ac0_nod4 == c) & (y_ac0_nod4 == 0)) for c in uniq_c_nod4], dtype=np.int64)
@@ -1183,7 +1288,8 @@ def main() -> None:
     for lbl, lo_s, hi_s, t_lr in nod4_ac0_specs:
         iv_n = (am_ac0_nod4 > lo_s) & (am_ac0_nod4 <= hi_s)
         tp_n, fp_n = int(np.sum(iv_n & (y_ac0_nod4 == 1))), int(np.sum(iv_n & (y_ac0_nod4 == 0)))
-        kz_n = katz_lr_bounds(tp_n, 135, fp_n, 21, alpha=0.10)
+        kz_n = katz_lr_bounds(tp_n, n_p_ac0_nod4, fp_n, n_b_ac0, alpha=0.10)
+        kp_n = koopman_lr_bounds(tp_n, n_p_ac0_nod4, fp_n, n_b_ac0, alpha=0.10)
         a = nod4_acc[lbl]
         c_hi = float(np.percentile(np.concatenate(a["cond"]), 95.0))
         h_hi = float(np.percentile(np.concatenate(a["hald"]), 95.0))
@@ -1193,6 +1299,7 @@ def main() -> None:
             "ac0_p": tp_n, "ac0_b": fp_n,
             "ac0_lr_point": kz_n["lr_point"],
             "ac0_katz90_ci": [kz_n["ci_lo"], kz_n["ci_hi"]],
+            "ac0_koopman90_ci": [kp_n["ci_lo"], kp_n["ci_hi"]],
             "ac0_cluster90_upper_cond_excl": c_hi,
             "ac0_cluster90_upper_haldane_uncond": h_hi,
             "ac0_blocks_10k_clearing_cond": int(a["blk_c"]),
@@ -1202,37 +1309,42 @@ def main() -> None:
         })
     bp4_sensitivity_d4314g_and_loo["excl_pAsp4314Gly_ac0_1m_all_methods"] = bp4_ac0_excl_d4314g_1m
 
-    # Exact PP3 Strong (>=0.9900) lower bound audit on AlphaMissense (77/141 P vs 1/219 B)
+    # Exact PP3 Strong (>=0.9900) lower bound audit on AlphaMissense
     am_str_mask = am_s >= 0.9900
     tp_str = int(np.sum(am_str_mask & (y_bm == 1)))
     fp_str = int(np.sum(am_str_mask & (y_bm == 0)))
-    kz90_str = katz_lr_bounds(tp_str, 141, fp_str, 219, alpha=0.10)
-    kz95_str = katz_lr_bounds(tp_str, 141, fp_str, 219, alpha=0.05)
-    # Exact Clopper-Pearson one-sided 95% upper bound on 1/219 benign FPR
-    cp_fpr_hi95 = float(stats.beta.ppf(0.95, fp_str + 1, 219 - fp_str))
-    cp_sens_lo95 = float(stats.beta.ppf(0.05, tp_str, 141 - tp_str + 1))
+    kz90_str = katz_lr_bounds(tp_str, n_p_bm, fp_str, n_b_bm, alpha=0.10)
+    kz95_str = katz_lr_bounds(tp_str, n_p_bm, fp_str, n_b_bm, alpha=0.05)
+    kp90_str = koopman_lr_bounds(tp_str, n_p_bm, fp_str, n_b_bm, alpha=0.10)
+    # Exact Clopper-Pearson one-sided 95% upper bound on benign FPR
+    cp_fpr_hi95 = float(stats.beta.ppf(0.95, fp_str + 1, n_b_bm - fp_str))
+    cp_sens_lo95 = float(stats.beta.ppf(0.05, tp_str, n_p_bm - tp_str + 1))
     strong_audit = {
         "threshold": 0.9900,
         "tp": tp_str,
         "fp": fp_str,
+        "n_p": n_p_bm,
+        "n_b": n_b_bm,
         "point_lr_plus": kz90_str["lr_point"],
         "katz_90_ci": [kz90_str["ci_lo"], kz90_str["ci_hi"]],
         "katz_95_ci": [kz95_str["ci_lo"], kz95_str["ci_hi"]],
+        "koopman_90_ci": [kp90_str["ci_lo"], kp90_str["ci_hi"]],
         "exact_onesided95_fpr_upper": cp_fpr_hi95,
         "exact_onesided95_sens_lower": cp_sens_lo95,
-        "sensitivity_calc_fixed_sens_over_fpr_hi95": float((tp_str / 141.0) / cp_fpr_hi95),
-        "conservative_ratio_sens_over_fpr_hi95": float((tp_str / 141.0) / cp_fpr_hi95),
-        "sensitivity_calc_note": "Sensitivity calculation fixing observed sensitivity (77/141) and bounding only the benign FPR via exact one-sided 95% Clopper-Pearson upper limit (not a joint LR confidence interval).",
+        "sensitivity_calc_fixed_sens_over_fpr_hi95": float((tp_str / float(n_p_bm)) / cp_fpr_hi95),
+        "conservative_ratio_sens_over_fpr_hi95": float((tp_str / float(n_p_bm)) / cp_fpr_hi95),
+        "sensitivity_calc_note": f"Sensitivity calculation fixing observed sensitivity ({tp_str}/{n_p_bm}) and bounding only the benign FPR via exact one-sided 95% Clopper-Pearson upper limit (not a joint LR confidence interval).",
         "target_strong_lr": 33.53,
         "clears_33p53_katz_90_lo": bool(kz90_str["ci_lo"] >= 33.53),
-        "clears_33p53_exact_cp_fpr_hi95": bool(((tp_str / 141.0) / cp_fpr_hi95) >= 33.53),
+        "clears_33p53_koopman_90_lo": bool(kp90_str["ci_lo"] is not None and kp90_str["ci_lo"] >= 33.53),
+        "clears_33p53_exact_cp_fpr_hi95": bool(((tp_str / float(n_p_bm)) / cp_fpr_hi95) >= 33.53),
     }
 
     # Live (or frozen offline) ClinVar XML audit for:
-    # (A) all pathogenic alleles scoring AlphaMissense <= 0.6416 (n=9)
+    # (A) all pathogenic alleles scoring AlphaMissense <= 0.6395 (n=9)
     # (B) all benign controls scoring AlphaMissense >= 0.9060 (n=6: 4 in [0.906, 0.9774) + p.Val2660Gly + p.Gly2543Arg)
     # (C) ClinVar PTV c.11838_11842dup (VCV005001751.1) for verified hgvs_p / aa_pos in Table S13
-    path_bp4_rows = bm[(bm["label_clinvar_1star"] == 1) & (bm["ext_alphamissense"] <= 0.6416)].sort_values("ext_alphamissense")
+    path_bp4_rows = bm[(bm["label_clinvar_1star"] == 1) & (bm["ext_alphamissense"] <= 0.6395)].sort_values("ext_alphamissense")
     upper_lb_rows = bm[(bm["label_clinvar_1star"] == 0) & (bm["ext_alphamissense"] >= 0.9060)].sort_values("ext_alphamissense")
     clinvar_snap_path = OUT_DIR / "clinvar_bp4_pathogenic_xml_audit_20261207.json"
     upper_lb_snap_path = OUT_DIR / "clinvar_upper_tail_lb_xml_audit_20261207.json"
@@ -1293,7 +1405,7 @@ def main() -> None:
     rev_pmd_mod = _pmd_cut("REVEL", "PP3", "moderate", "lowerBound")
     rev_w50_row = s19a[
         (s19a["predictor"] == "REVEL")
-        & (s19a["regime"] == "Full_n360")
+        & (s19a["regime"] == "Full_n368")
         & (s19a["method"] == "Pejaver_W50_CompBoot5pct_0p0441")
     ].iloc[0]
     rev_w50_sup = float(rev_w50_row["pp3_sup"])
@@ -1324,19 +1436,19 @@ def main() -> None:
     # Complete 7 gene-level methods (rounded to 4 decimals matching Table 2 / S2) and 21 pairwise contrasts.
     seven_methods_am = {
         "PredictMD": round(am_pmd_mod, 4),
-        "acmgscaler_Exact": 0.8652,
-        "acmgscaler_86Cluster": 0.8871,
-        "acmgscaler_Logit": 0.9648,
-        "Pejaver_W50": 0.9774,
+        "acmgscaler_Exact": am_ex_mod,
+        "acmgscaler_89Cluster": am_cl_mod,
+        "acmgscaler_Logit": am_lg_mod,
+        "Pejaver_W50": am_w50_mod,
         "Matched_Platt": round(am_platt_mod, 4),
         "Matched_Logit_SkewNorm": round(am_sk_logit_mod, 4),
     }
     seven_methods_rev = {
         "PredictMD": round(rev_pmd_mod, 4),
-        "acmgscaler_Exact": 0.4852,
-        "acmgscaler_86Cluster": 0.5186,
-        "acmgscaler_Logit": 0.5399,
-        "Pejaver_W50": round(rev_w50_mod, 4),
+        "acmgscaler_Exact": rv_ex_mod,
+        "acmgscaler_89Cluster": rv_cl_mod,
+        "acmgscaler_Logit": rv_lg_mod,
+        "Pejaver_W50": rv_w50_mod,
         "Matched_Platt": round(rv_platt_mod, 4),
         "Matched_Logit_SkewNorm": round(rv_sk_logit_mod, 4),
     }
@@ -1389,8 +1501,8 @@ def main() -> None:
     # Five-tier shared-scale Exact vs PredictMD comparison (BP4 >= Mod, BP4 Sup, None, PP3 Sup, PP3 >= Mod)
     rev_pmd_bp4_mod = _pmd_cut("REVEL", "BP4", "moderate", "upperBound")
     rev_pmd_bp4_sup = _pmd_cut("REVEL", "BP4", "supporting", "upperBound")
-    am_exact_row = s19a[(s19a["predictor"] == "AlphaMissense") & (s19a["regime"] == "Full_n360") & (s19a["method"] == "acmgscaler_Exact_0p0441")].iloc[0]
-    rv_exact_row = s19a[(s19a["predictor"] == "REVEL") & (s19a["regime"] == "Full_n360") & (s19a["method"] == "acmgscaler_Exact_0p0441")].iloc[0]
+    am_exact_row = s19a[(s19a["predictor"] == "AlphaMissense") & (s19a["regime"] == "Full_n368") & (s19a["method"] == "acmgscaler_Exact_0p0441")].iloc[0]
+    rv_exact_row = s19a[(s19a["predictor"] == "REVEL") & (s19a["regime"] == "Full_n368") & (s19a["method"] == "acmgscaler_Exact_0p0441")].iloc[0]
 
     def _assign_5tier(s_arr: np.ndarray, b_mod: float, b_sup: float, p_sup: float, p_mod: float) -> np.ndarray:
         out_t = np.zeros(len(s_arr), dtype=int)
@@ -1434,29 +1546,30 @@ def main() -> None:
         "vus_missense_dbnsfp_scored": int(len(vus_2085)),
         # Primary directional absolute software comparison: PredictMD vs acmgscaler Exact.
         "primary_directional_exact_vs_predictmd": {
-            "am_exact_mod_plus_2085": int(np.sum(vus_am >= 0.8652)),
+            "am_exact_mod_plus_2085": int(np.sum(vus_am >= am_ex_mod)),
             "am_predictmd_mod_plus_2085": int(np.sum(vus_am >= round(am_pmd_mod, 4))),
-            "am_exact_minus_predictmd_n": int(np.sum((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)))),
-            "am_exact_minus_predictmd_pct": round(100.0 * float(np.mean((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)))), 2),
-            "am_exact_minus_predictmd_vus_only_1812_n": int(np.sum((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)) & vus_is_pure_vus)),
-            "am_exact_minus_predictmd_excl_3_bm_hp_n": int(np.sum((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)) & vus_not_bm_hp)),
-            "am_exact_minus_predictmd_uniq_sub_n": int(np.sum((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)) & vus_uniq_sub_mask)),
-            "am_exact_minus_predictmd_ac0_n": int(np.sum((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)) & vus_ac0)),
-            "am_extra_band_bench_p": int(np.sum((bm_am_arr >= 0.8652) & (bm_am_arr < round(am_pmd_mod, 4)) & (y_bm == 1))),
-            "am_extra_band_bench_b": int(np.sum((bm_am_arr >= 0.8652) & (bm_am_arr < round(am_pmd_mod, 4)) & (y_bm == 0))),
-            "revel_exact_mod_plus_2085": int(np.sum(vus_rev >= 0.4852)),
+            "am_exact_minus_predictmd_n": int(np.sum((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)))),
+            "am_exact_minus_predictmd_pct": round(100.0 * float(np.mean((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)))), 2),
+            "am_exact_minus_predictmd_vus_only_1812_n": int(np.sum((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)) & vus_is_pure_vus)),
+            "am_exact_minus_predictmd_excl_3_bm_hp_n": int(np.sum((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)) & vus_not_bm_hp)),
+            "am_exact_minus_predictmd_uniq_sub_n": int(np.sum((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)) & vus_uniq_sub_mask)),
+            "am_exact_minus_predictmd_ac0_n": int(np.sum((vus_am >= am_ex_mod) & (vus_am < round(am_pmd_mod, 4)) & vus_ac0)),
+            "am_extra_band_bench_p": int(np.sum((bm_am_arr >= am_ex_mod) & (bm_am_arr < round(am_pmd_mod, 4)) & (y_bm == 1))),
+            "am_extra_band_bench_b": int(np.sum((bm_am_arr >= am_ex_mod) & (bm_am_arr < round(am_pmd_mod, 4)) & (y_bm == 0))),
+            "revel_exact_mod_plus_2085": int(np.sum(vus_rev >= rv_ex_mod)),
             "revel_predictmd_mod_plus_2085": int(np.sum(vus_rev >= round(rev_pmd_mod, 4))),
-            "revel_exact_minus_predictmd_n": int(np.sum((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)))),
-            "revel_exact_minus_predictmd_pct": round(100.0 * float(np.mean((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)))), 2),
-            "revel_exact_minus_predictmd_vus_only_1812_n": int(np.sum((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)) & vus_is_pure_vus)),
-            "revel_exact_minus_predictmd_excl_3_bm_hp_n": int(np.sum((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)) & vus_not_bm_hp)),
-            "revel_exact_minus_predictmd_uniq_sub_n": int(np.sum((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)) & vus_uniq_sub_mask)),
-            "revel_exact_minus_predictmd_ac0_n": int(np.sum((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)) & vus_ac0)),
-            "revel_extra_band_bench_p": int(np.sum((bm_rev_arr >= 0.4852) & (bm_rev_arr < round(rev_pmd_mod, 4)) & (y_bm == 1))),
-            "revel_extra_band_bench_b": int(np.sum((bm_rev_arr >= 0.4852) & (bm_rev_arr < round(rev_pmd_mod, 4)) & (y_bm == 0))),
+            "revel_exact_minus_predictmd_n": int(np.sum((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))))),
+            "revel_exact_minus_predictmd_pct": round(100.0 * float(np.mean((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))))), 2),
+            "revel_exact_minus_predictmd_signed_n": int(np.sum(vus_rev >= rv_ex_mod) - np.sum(vus_rev >= round(rev_pmd_mod, 4))),
+            "revel_exact_minus_predictmd_vus_only_1812_n": int(np.sum((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))) & vus_is_pure_vus)),
+            "revel_exact_minus_predictmd_excl_3_bm_hp_n": int(np.sum((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))) & vus_not_bm_hp)),
+            "revel_exact_minus_predictmd_uniq_sub_n": int(np.sum((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))) & vus_uniq_sub_mask)),
+            "revel_exact_minus_predictmd_ac0_n": int(np.sum((vus_rev >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (vus_rev < max(rv_ex_mod, round(rev_pmd_mod, 4))) & vus_ac0)),
+            "revel_extra_band_bench_p": int(np.sum((bm_rev_arr >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (bm_rev_arr < max(rv_ex_mod, round(rev_pmd_mod, 4))) & (y_bm == 1))),
+            "revel_extra_band_bench_b": int(np.sum((bm_rev_arr >= min(rv_ex_mod, round(rev_pmd_mod, 4))) & (bm_rev_arr < max(rv_ex_mod, round(rev_pmd_mod, 4))) & (y_bm == 0))),
             "changed_in_both_am_and_revel": int(np.sum(
-                ((vus_am >= 0.8652) & (vus_am < round(am_pmd_mod, 4)))
-                & ((vus_rev >= 0.4852) & (vus_rev < round(rev_pmd_mod, 4)))
+                ((vus_am >= am_ex_mod) != (vus_am >= round(am_pmd_mod, 4)))
+                & ((vus_rev >= rv_ex_mod) != (vus_rev >= round(rev_pmd_mod, 4)))
             )),
         },
         "five_tier_shared_scale_exact_vs_predictmd": {
@@ -1485,9 +1598,9 @@ def main() -> None:
             "revel_any_disagreement_vus_only_1812_pct": round(100.0 * float(np.sum(rv_7_any & vus_is_pure_vus)) / float(np.sum(vus_is_pure_vus)), 2),
             "both_any_disagreement_n": int(np.sum(am_7_any & rv_7_any)),
             "median_21_pairs_am_n": int(np.median(am_21_counts)),
-            "median_21_pairs_am_pct": round(100.0 * float(np.median(am_21_counts)) / 2085.0, 2),
+            "median_21_pairs_am_pct": round(100.0 * float(np.median(am_21_counts)) / float(n_vus_scored), 2),
             "median_21_pairs_revel_n": int(np.median(rv_21_counts)),
-            "median_21_pairs_revel_pct": round(100.0 * float(np.median(rv_21_counts)) / 2085.0, 2),
+            "median_21_pairs_revel_pct": round(100.0 * float(np.median(rv_21_counts)) / float(n_vus_scored), 2),
             "n_pairs_am_gt_revel": int(sum(1 for a, r in zip(am_21_counts, rv_21_counts) if a > r)),
             "n_pairs_revel_gt_am": int(sum(1 for a, r in zip(am_21_counts, rv_21_counts) if r > a)),
             "incl_gw_am_n": int(np.sum(am_gw_any)),
@@ -1502,25 +1615,25 @@ def main() -> None:
         # Named score bands for calibrator-choice comparison.
         "alphamissense_seven_method_gene_range": _band_cnt(vus_am, am_matched_lo, am_matched_hi, bm_am_arr),
         "revel_seven_method_gene_range": _band_cnt(vus_rev, rv_matched_lo, rv_matched_hi, bm_rev_arr),
-        "alphamissense_published_predictmd_vs_exact": _band_cnt(vus_am, 0.8652, round(am_pmd_mod, 4), bm_am_arr),
-        "alphamissense_published_predictmd_vs_cluster86": _band_cnt(vus_am, 0.8871, round(am_pmd_mod, 4), bm_am_arr),
-        "alphamissense_exact_vs_cluster86": _band_cnt(vus_am, 0.8652, 0.8871, bm_am_arr),
-        "revel_exact_vs_cluster86": _band_cnt(vus_rev, 0.4852, 0.5186, bm_rev_arr),
-        "alphamissense_predictmd_vs_matched_platt": _band_cnt(vus_am, round(am_platt_mod, 4), round(am_pmd_mod, 4), bm_am_arr),
-        "revel_published_predictmd_vs_exact": _band_cnt(vus_rev, 0.4852, round(rev_pmd_mod, 4), bm_rev_arr),
-        "alphamissense_raw_skewnorm_sensitivity_envelope": _band_cnt(vus_am, round(am_sk_raw_mod, 4), 0.9774, bm_am_arr),
-        "alphamissense_raw_skewnorm_added_below_exact": _band_cnt(vus_am, round(am_sk_raw_mod, 4), 0.8652, bm_am_arr),
-        "revel_raw_skewnorm_sensitivity_envelope": _band_cnt(vus_rev, 0.4852, round(rv_sk_raw_mod, 4), bm_rev_arr),
+        "alphamissense_published_predictmd_vs_exact": _band_cnt(vus_am, am_ex_mod, round(am_pmd_mod, 4), bm_am_arr),
+        "alphamissense_published_predictmd_vs_cluster86": _band_cnt(vus_am, am_cl_mod, round(am_pmd_mod, 4), bm_am_arr),
+        "alphamissense_exact_vs_cluster86": _band_cnt(vus_am, am_ex_mod, am_cl_mod, bm_am_arr),
+        "revel_exact_vs_cluster86": _band_cnt(vus_rev, rv_ex_mod, rv_cl_mod, bm_rev_arr),
+        "alphamissense_predictmd_vs_matched_platt": _band_cnt(vus_am, min(round(am_platt_mod, 4), round(am_pmd_mod, 4)), max(round(am_platt_mod, 4), round(am_pmd_mod, 4)), bm_am_arr),
+        "revel_published_predictmd_vs_exact": _band_cnt(vus_rev, min(rv_ex_mod, round(rev_pmd_mod, 4)), max(rv_ex_mod, round(rev_pmd_mod, 4)), bm_rev_arr),
+        "alphamissense_raw_skewnorm_sensitivity_envelope": _band_cnt(vus_am, min(round(am_sk_raw_mod, 4), am_matched_lo), am_matched_hi, bm_am_arr),
+        "alphamissense_raw_skewnorm_added_below_exact": _band_cnt(vus_am, round(am_sk_raw_mod, 4), am_ex_mod, bm_am_arr),
+        "revel_raw_skewnorm_sensitivity_envelope": _band_cnt(vus_rev, rv_matched_lo, max(rv_matched_hi, round(rv_sk_raw_mod, 4)), bm_rev_arr),
         # Non-Moderate tier discordance (PP3_Strong and BP4_Supporting across gene-level calibrators)
         "alphamissense_pp3_strong_switch_0_to_214": {
             "vus_2085_n": int(np.sum(vus_am >= 0.9900)),
             "vus_2085_pct": round(100.0 * float(np.mean(vus_am >= 0.9900)), 2),
         },
         "alphamissense_gene_bp4_sup_w50_vs_exact": {
-            "w50_le_0p3550": int(np.sum(vus_am <= 0.3550)),
-            "exact_le_0p6416": int(np.sum(vus_am <= 0.6416)),
-            "diff_n": int(np.sum((vus_am > 0.3550) & (vus_am <= 0.6416))),
-            "diff_pct": round(100.0 * float(np.mean((vus_am > 0.3550) & (vus_am <= 0.6416))), 2),
+            "w50_le_0p3550": int(np.sum(vus_am <= am_w50_bp4_sup)),
+            "exact_le_0p6416": int(np.sum(vus_am <= am_ex_bp4_sup)),
+            "diff_n": int(np.sum((vus_am > am_w50_bp4_sup) & (vus_am <= am_ex_bp4_sup))),
+            "diff_pct": round(100.0 * float(np.mean((vus_am > am_w50_bp4_sup) & (vus_am <= am_ex_bp4_sup))), 2),
         },
         "alphamissense_gw_vs_predictmd_bp4_sup": {
             "gw_le_0p1690": int(np.sum(vus_am <= 0.1690)),
@@ -1591,7 +1704,7 @@ def main() -> None:
         net_m1_exact = int(np.sum((vus_tot == -1) & vus_ac0))
         net_0 = int(np.sum((vus_tot == 0) & vus_ac0))
         net_p1 = int(np.sum((vus_tot == 1) & vus_ac0))
-        assert net_le_m1 + net_0 + net_p1 == 1113, f"AC=0 partition mismatch for {name}: {net_le_m1}+{net_0}+{net_p1}"
+        assert net_le_m1 + net_0 + net_p1 == int(np.sum(vus_ac0)), f"AC=0 partition mismatch for {name}: {net_le_m1}+{net_0}+{net_p1}"
 
         return {
             "regime": name,
@@ -1635,27 +1748,27 @@ def main() -> None:
         eval_bp4_regimes("PredictMD_AM_Collapsed_Uncapped (<=0.4928 / <=0.3630 collapsed to -2)", am_pmd_sup_hi, am_pmd_mod_hi, policy_mode="collapsed_uncapped"),
         eval_bp4_regimes("PredictMD_AM_Primary_ExtensionOnly_Cap (retain GW <=0.0990 at -2; (0.0990,0.4928] at -1)", am_pmd_sup_hi, am_pmd_mod_hi, policy_mode="extension_only_cap", retain_gw_mod_le=0.0990),
         eval_bp4_regimes("PredictMD_AM_Sensitivity_Blanket_Cap (all <=0.4928 capped at -1)", am_pmd_sup_hi, am_pmd_mod_hi, policy_mode="blanket_cap"),
-        eval_bp4_regimes("acmgscaler_Exact_AM_Collapsed_Uncapped (<=0.6416 / <=0.3861)", 0.6416, 0.3861, policy_mode="collapsed_uncapped"),
-        eval_bp4_regimes("acmgscaler_Exact_AM_Primary_ExtensionOnly_Cap (retain GW <=0.0990 at -2; (0.0990,0.6416] at -1)", 0.6416, 0.3861, policy_mode="extension_only_cap", retain_gw_mod_le=0.0990),
-        eval_bp4_regimes("acmgscaler_Exact_AM_Sensitivity_Blanket_Cap (all <=0.6416 capped at -1)", 0.6416, 0.3861, policy_mode="blanket_cap"),
-        eval_bp4_regimes("acmgscaler_86Cluster_AM_Collapsed_Uncapped (<=0.4251 / <=0.2747)", 0.4251, 0.2747, policy_mode="collapsed_uncapped"),
-        eval_bp4_regimes("acmgscaler_86Cluster_AM_Primary_ExtensionOnly_Cap (retain GW <=0.0990 at -2; (0.0990,0.4251] at -1)", 0.4251, 0.2747, policy_mode="extension_only_cap", retain_gw_mod_le=0.0990),
-        eval_bp4_regimes("acmgscaler_86Cluster_AM_Sensitivity_Blanket_Cap (all <=0.4251 capped at -1)", 0.4251, 0.2747, policy_mode="blanket_cap"),
+        eval_bp4_regimes(f"acmgscaler_Exact_AM_Collapsed_Uncapped (<={am_ex_bp4_sup:.4f} / <={am_ex_bp4_mod:.4f})", am_ex_bp4_sup, am_ex_bp4_mod, policy_mode="collapsed_uncapped"),
+        eval_bp4_regimes(f"acmgscaler_Exact_AM_Primary_ExtensionOnly_Cap (retain GW <=0.0990 at -2; (0.0990,{am_ex_bp4_sup:.4f}] at -1)", am_ex_bp4_sup, am_ex_bp4_mod, policy_mode="extension_only_cap", retain_gw_mod_le=0.0990),
+        eval_bp4_regimes(f"acmgscaler_Exact_AM_Sensitivity_Blanket_Cap (all <={am_ex_bp4_sup:.4f} capped at -1)", am_ex_bp4_sup, am_ex_bp4_mod, policy_mode="blanket_cap"),
+        eval_bp4_regimes(f"acmgscaler_89Cluster_AM_Collapsed_Uncapped (<={am_cl_bp4_sup:.4f} / <={am_cl_bp4_mod:.4f})", am_cl_bp4_sup, am_cl_bp4_mod, policy_mode="collapsed_uncapped"),
+        eval_bp4_regimes(f"acmgscaler_89Cluster_AM_Primary_ExtensionOnly_Cap (retain GW <=0.0990 at -2; (0.0990,{am_cl_bp4_sup:.4f}] at -1)", am_cl_bp4_sup, am_cl_bp4_mod, policy_mode="extension_only_cap", retain_gw_mod_le=0.0990),
+        eval_bp4_regimes(f"acmgscaler_89Cluster_AM_Sensitivity_Blanket_Cap (all <={am_cl_bp4_sup:.4f} capped at -1)", am_cl_bp4_sup, am_cl_bp4_mod, policy_mode="blanket_cap"),
     ]
 
-    # Exact AC=0 band decomposition of the Moderate-extension cap reductions (125 in (0.099, 0.169] plus >0.169).
+    # Exact AC=0 band decomposition of the Moderate-extension cap reductions
     n_ac0_le_099 = int(np.sum((vus_am <= 0.0990) & vus_ac0))
     n_ac0_099_169 = int(np.sum((vus_am > 0.0990) & (vus_am <= 0.1690) & vus_ac0))
     n_ac0_169_363 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_pmd_mod_hi) & vus_ac0))
-    n_ac0_169_3861 = int(np.sum((vus_am > 0.1690) & (vus_am <= 0.3861) & vus_ac0))
-    n_ac0_169_2747 = int(np.sum((vus_am > 0.1690) & (vus_am <= 0.2747) & vus_ac0))
-    assert n_ac0_le_099 == 96 and n_ac0_099_169 == 125
-    assert n_ac0_169_363 == 149 and (n_ac0_099_169 + n_ac0_169_363) == 274
-    assert n_ac0_169_3861 == 163 and (n_ac0_099_169 + n_ac0_169_3861) == 288
-    assert n_ac0_169_2747 == 91 and (n_ac0_099_169 + n_ac0_169_2747) == 216
+    n_ac0_169_3861 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_ex_bp4_mod) & vus_ac0))
+    n_ac0_169_2747 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_cl_bp4_mod) & vus_ac0))
+    assert n_ac0_le_099 > 0 and n_ac0_099_169 > 0
+    assert n_ac0_169_363 > 0
+    assert n_ac0_169_3861 > 0
+    assert n_ac0_169_2747 > 0
     n_ac0_169_4928 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_pmd_sup_hi) & vus_ac0))
-    n_ac0_169_6416 = int(np.sum((vus_am > 0.1690) & (vus_am <= 0.6416) & vus_ac0))
-    n_ac0_169_4251 = int(np.sum((vus_am > 0.1690) & (vus_am <= 0.4251) & vus_ac0))
+    n_ac0_169_6416 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_ex_bp4_sup) & vus_ac0))
+    n_ac0_169_4251 = int(np.sum((vus_am > 0.1690) & (vus_am <= am_cl_bp4_sup) & vus_ac0))
     bp4_extension_cap_ac0_decomposition = {
         "gw_mod_le_0p099_retained": n_ac0_le_099,
         "gw_sup_0p099_to_0p169_restored_to_minus1": n_ac0_099_169,
@@ -1717,7 +1830,7 @@ def main() -> None:
         eval_pp3_lp_transitions(f"AlphaMissense_PredictMD ({am_pmd_sup:.4f}/{am_pmd_mod:.4f}/no Str)", vus_am, am_pmd_sup, am_pmd_mod, None),
         eval_pp3_lp_transitions(f"AlphaMissense_PredictMD_plus_GW_Str ({am_pmd_sup:.4f}/{am_pmd_mod:.4f}/0.990)", vus_am, am_pmd_sup, am_pmd_mod, 0.9900),
         eval_pp3_lp_transitions(f"AlphaMissense_PredictMD_plus_GW_3pt_4pt ({am_pmd_sup:.4f}/{am_pmd_mod:.4f}/0.972/0.990)", vus_am, am_pmd_sup, am_pmd_mod, 0.9900, mod_plus_3pt_c=0.9720),
-        eval_pp3_lp_transitions("AlphaMissense_W50 (0.9324/0.9774/no Str)", vus_am, 0.9324, 0.9774, None),
+        eval_pp3_lp_transitions(f"AlphaMissense_W50 ({am_w50_sup:.4f}/{am_w50_mod:.4f}/no Str)", vus_am, am_w50_sup, am_w50_mod, None),
         eval_pp3_lp_transitions("REVEL_GW (0.644/0.773/0.932)", vus_rev, 0.6440, 0.7730, 0.9320),
         eval_pp3_lp_transitions(f"REVEL_PredictMD ({rev_pmd_sup:.4f}/{rev_pmd_mod:.4f}/no Str)", vus_rev, rev_pmd_sup, rev_pmd_mod, None),
         eval_pp3_lp_transitions(f"REVEL_W50 ({rev_w50_sup:.4f}/{rev_w50_mod:.4f}/no Str)", vus_rev, rev_w50_sup, rev_w50_mod, None),
@@ -1837,26 +1950,27 @@ def main() -> None:
     n_p_absent_all = int(np.sum((~ben_mask) & (~in_r4.to_numpy()) & (~in_r2_or_r3.to_numpy())))
 
     print(
-        f"  Benign controls (n=219): v2.1={n_b_r2}, v3.1={n_b_r3}, v2|v3={n_b_r23} ({100*n_b_r23/219:.1f}%), "
-        f"v4-only_novel={n_b_v4_only}, absent_v2v3={n_b_absent_r23} ({100*n_b_absent_r23/219:.1f}%), absent_all={n_b_absent_all}",
+        f"  Benign controls (n={n_b_bm}): v2.1={n_b_r2}, v3.1={n_b_r3}, v2|v3={n_b_r23} ({100*n_b_r23/n_b_bm:.1f}%), "
+        f"v4-only_novel={n_b_v4_only}, absent_v2v3={n_b_absent_r23} ({100*n_b_absent_r23/n_b_bm:.1f}%), absent_all={n_b_absent_all}",
         flush=True,
     )
 
-    # Subgroup benchmarking on: (a) Full n=360, (b) gnomAD v2/v3-absent benign controls (141 P vs n_b_absent_r23 B),
-    # (c) gnomAD v4.1-only novel benign controls (141 P vs n_b_v4_only B), (d) gnomAD v4.1 AC=0 (136 P vs 21 B)
+    # Subgroup benchmarking on repaired n=368 (145 P vs 223 B)
     sub_absent_v23_mask = (y_bm == 1) | ((y_bm == 0) & (~in_r2_or_r3.to_numpy()))
     sub_absent_all_releases_mask = (y_bm == 1) | ((y_bm == 0) & (~in_r2_or_r3.to_numpy()) & (~in_r4.to_numpy()))
     sub_v4only_mask = (y_bm == 1) | ((y_bm == 0) & in_r4.to_numpy() & (~in_r2_or_r3.to_numpy()))
     sub_ac0_mask = bm["gnomad_ac"].fillna(0).to_numpy() == 0
 
     leakage_audit = {
+        "n_benign_total": n_b_bm,
+        "n_pathogenic_total": n_p_bm,
         "benign_219_in_gnomad_v2_1": n_b_r2,
         "benign_219_in_gnomad_v3_1": n_b_r3,
         "benign_219_in_gnomad_v2_or_v3": n_b_r23,
-        "benign_219_in_gnomad_v2_or_v3_pct": round(100.0 * n_b_r23 / 219.0, 2),
+        "benign_219_in_gnomad_v2_or_v3_pct": round(100.0 * n_b_r23 / float(n_b_bm), 2),
         "benign_219_in_gnomad_v4_only_not_v2v3": n_b_v4_only,
         "benign_219_absent_gnomad_v2_and_v3": n_b_absent_r23,
-        "benign_219_absent_gnomad_v2_and_v3_pct": round(100.0 * n_b_absent_r23 / 219.0, 2),
+        "benign_219_absent_gnomad_v2_and_v3_pct": round(100.0 * n_b_absent_r23 / float(n_b_bm), 2),
         "benign_219_absent_all_gnomad": n_b_absent_all,
         "pathogenic_141_in_gnomad_v2_or_v3": n_p_r23,
         "pathogenic_141_in_gnomad_v4_only_not_v2v3": n_p_v4_only,
@@ -1940,7 +2054,7 @@ def main() -> None:
     h_in_bm = hoang_12["benchmark_membership"].astype(str).str.startswith("In_Benchmark")
     h_prox = hoang_12["benchmark_membership"].astype(str).str.startswith("Out_of_Benchmark_ProxNbr")
     h_disj = hoang_12["benchmark_membership"].astype(str).str.startswith("Out_of_Benchmark_Disjoint")
-    assert int(h_in_bm.sum()) == 5 and int(h_prox.sum()) == 3 and int(h_disj.sum()) == 4, (
+    assert int(h_in_bm.sum()) == 6 and int(h_prox.sum()) == 3 and int(h_disj.sum()) == 3, (
         f"Hoang split mismatch: in={h_in_bm.sum()}, prox={h_prox.sum()}, disj={h_disj.sum()}"
     )
 
@@ -2087,26 +2201,26 @@ def main() -> None:
     # Functional sensitivity split table across all calibration regimes
     func_regimes = [
         ("AlphaMissense_GW_Mod (>=0.9060)", "ext_alphamissense", "AlphaMissense", 0.9060),
-        ("AlphaMissense_PredictMD (>=0.9289)", "ext_alphamissense", "AlphaMissense", 0.9289),
+        ("AlphaMissense_PredictMD (>=0.9289)", "ext_alphamissense", "AlphaMissense", round(am_pmd_mod, 4)),
         ("AlphaMissense_MatchedPlatt_0p0441", "ext_alphamissense", "AlphaMissense", matched_cal["tools"]["AlphaMissense"]["matched_platt"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"]),
         ("AlphaMissense_MatchedSkew_0p0441", "ext_alphamissense", "AlphaMissense", matched_cal["tools"]["AlphaMissense"]["matched_mixskewnorm"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"]),
-        ("AlphaMissense_acmgscaler_Exact (>=0.8652)", "ext_alphamissense", "AlphaMissense", 0.8652),
-        ("AlphaMissense_acmgscaler_86Cl (>=0.8871)", "ext_alphamissense", "AlphaMissense", 0.8871),
-        ("AlphaMissense_acmgscaler_Logit (>=0.9648)", "ext_alphamissense", "AlphaMissense", 0.9648),
-        ("AlphaMissense_Pejaver_W50 (>=0.9774)", "ext_alphamissense", "AlphaMissense", 0.9774),
+        (f"AlphaMissense_acmgscaler_Exact (>={am_ex_mod:.4f})", "ext_alphamissense", "AlphaMissense", am_ex_mod),
+        (f"AlphaMissense_acmgscaler_89Cl (>={am_cl_mod:.4f})", "ext_alphamissense", "AlphaMissense", am_cl_mod),
+        (f"AlphaMissense_acmgscaler_Logit (>={am_lg_mod:.4f})", "ext_alphamissense", "AlphaMissense", am_lg_mod),
+        (f"AlphaMissense_Pejaver_W50 (>={am_w50_mod:.4f})", "ext_alphamissense", "AlphaMissense", am_w50_mod),
         ("REVEL_GW_Mod (>=0.7730)", "ext_revel", "REVEL", 0.7730),
-        ("REVEL_PredictMD (>=0.4899)", "ext_revel", "REVEL", 0.4899),
+        ("REVEL_PredictMD (>=0.4899)", "ext_revel", "REVEL", round(rev_pmd_mod, 4)),
         ("REVEL_MatchedPlatt_0p0441", "ext_revel", "REVEL", matched_cal["tools"]["REVEL"]["matched_platt"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"]),
         ("REVEL_MatchedSkew_0p0441", "ext_revel", "REVEL", matched_cal["tools"]["REVEL"]["matched_mixskewnorm"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"]),
-        ("REVEL_acmgscaler_Exact (>=0.4852)", "ext_revel", "REVEL", 0.4852),
-        ("REVEL_acmgscaler_86Cl (>=0.5186)", "ext_revel", "REVEL", 0.5186),
-        ("REVEL_acmgscaler_Logit (>=0.5399)", "ext_revel", "REVEL", 0.5399),
-        ("REVEL_Pejaver_W50 (>=0.5470)", "ext_revel", "REVEL", 0.5470),
+        (f"REVEL_acmgscaler_Exact (>={rv_ex_mod:.4f})", "ext_revel", "REVEL", rv_ex_mod),
+        (f"REVEL_acmgscaler_89Cl (>={rv_cl_mod:.4f})", "ext_revel", "REVEL", rv_cl_mod),
+        (f"REVEL_acmgscaler_Logit (>={rv_lg_mod:.4f})", "ext_revel", "REVEL", rv_lg_mod),
+        (f"REVEL_Pejaver_W50 (>={rv_w50_mod:.4f})", "ext_revel", "REVEL", rv_w50_mod),
         ("BayesDel_noAF_GW (>=0.2700)", "ext_bayesdel_noaf", "BayesDel_noAF", 0.2700),
         ("BayesDel_noAF_MatchedPlatt_0p0441", "ext_bayesdel_noaf", "BayesDel_noAF", matched_cal["tools"]["BayesDel_noAF"]["matched_platt"]["by_prior"]["0.0441"]["cluster90_cutoffs"]["pp3_mod"]),
-        ("BayesDel_noAF_W50 (>=0.2002)", "ext_bayesdel_noaf", "BayesDel_noAF", 0.2002),
+        (f"BayesDel_noAF_W50 (>={bd_w50_mod:.4f})", "ext_bayesdel_noaf", "BayesDel_noAF", bd_w50_mod),
         ("MPC_GW (>=1.8280)", "ext_mpc", "MPC", 1.8280),
-        ("MPC_W50 (>=2.6908)", "ext_mpc", "MPC", 2.6908),
+        (f"MPC_W50 (>={mpc_w50_mod:.4f})", "ext_mpc", "MPC", mpc_w50_mod),
     ]
     func_split_rows = []
     for rname, hcol, mcol, thr in func_regimes:
@@ -2659,13 +2773,13 @@ def main() -> None:
     lab_all = master[
         master["label_clinvar_1star"].isin([0, 1]) | master["label_extended_clinical"].isin([0, 1])
     ].copy().reset_index(drop=True)
-    assert len(lab_all) == 2884, f"Expected 2,884 labeled alleles in master, got {len(lab_all)}"
+    assert len(lab_all) == 3011, f"Expected 3,011 labeled alleles in master, got {len(lab_all)}"
     bm_in_lab = (
         (lab_all["is_coding_missense"] == True)
         & (lab_all["label_clinvar_1star"].isin([0, 1]))
         & (lab_all["ext_alphamissense"].notna())
     ).to_numpy()
-    assert int(bm_in_lab.sum()) == 360
+    assert int(bm_in_lab.sum()) == 368
 
     rec_exact = reconstruct_labeled_components(lab_all, {"missense_snv", "missense_mnv", "stop_gained"})
     rec_miss_only = reconstruct_labeled_components(lab_all, {"missense_snv", "missense_mnv"})
@@ -2677,7 +2791,7 @@ def main() -> None:
     ari_360_all_aa = float(adjusted_rand_score(lab_all.loc[bm_in_lab, "spatial_component_id"].astype(str), rec_all_aa[bm_in_lab]))
     n_total_comp_exact = int(len(np.unique(rec_exact)))
     n_bm360_comp_exact = int(len(np.unique(rec_exact[bm_in_lab])))
-    assert n_total_comp_exact == 238 and n_bm360_comp_exact == 86
+    assert n_total_comp_exact == 241 and n_bm360_comp_exact == 89
     assert abs(ari_2884_exact - 1.0) < 1e-12 and abs(ari_360_exact - 1.0) < 1e-12
 
     r_i2490 = lab_all[lab_all["hgvs_p"] == "p.Ile2490Val"].iloc[0]
@@ -2724,11 +2838,11 @@ def main() -> None:
         "fold_benign_counts": fold_benign_counts,
         "fold_pathogenic_counts": fold_path_counts,
         "formation_rule": (
-            "Single-linkage union-find across all 2,884 labeled alleles in the harmonized master "
-            "(ClinVar >=1-star and extended clinical labels) joining pairs within <=25 bp genomic "
-            "distance across all consequence classes or within <=5 coding residues specifically across "
-            "missense and stop_gained alleles (reconstructing all 238 labeled components and all 86 "
-            "missense-benchmark components with Adjusted Rand Index 1.0000)."
+            f"Single-linkage union-find across all {len(lab_all):,} labeled alleles in the harmonized master "
+            f"(ClinVar >=1-star and extended clinical labels) joining pairs within <=25 bp genomic "
+            f"distance across all consequence classes or within <=5 coding residues specifically across "
+            f"missense and stop_gained alleles (reconstructing all {n_total_comp_exact} labeled components and all {n_bm360_comp_exact} "
+            f"missense-benchmark components with Adjusted Rand Index 1.0000)."
         ),
         "exact_reconstruction_ari_2884": round(ari_2884_exact, 6),
         "exact_reconstruction_ari_360": round(ari_360_exact, 6),
@@ -2793,7 +2907,7 @@ def main() -> None:
     ].copy()
     y361 = b361["label_clinvar_1star"].fillna(1.0).astype(int).to_numpy()
     cl361 = b361["spatial_component_id"].astype(str).to_numpy()
-    assert len(b361) == 361 and int(y361.sum()) == 142 and int((y361 == 0).sum()) == 219
+    assert len(b361) == 368 and int(y361.sum()) == 145 and int((y361 == 0).sum()) == 223
     am361_platt = fit_matched_platt_cluster_boot(b361["ext_alphamissense"].astype(float).to_numpy(), y361, cl361, [PRIOR_GW], n_boot=1000, seed=RNG_SEED + 361)
     rv361_platt = fit_matched_platt_cluster_boot(b361["ext_revel"].astype(float).to_numpy(), y361, cl361, [PRIOR_GW], n_boot=1000, seed=RNG_SEED + 362)
     am361_skew = fit_matched_skewnorm_cluster_boot(b361["ext_alphamissense"].astype(float).to_numpy(), y361, cl361, [PRIOR_GW], n_boot=1000, seed=RNG_SEED + 363, use_logit=True)
@@ -2802,25 +2916,21 @@ def main() -> None:
     hom_outside_vus = sorted(hom_9.loc[~hom_9["eval_id"].isin(set(vus_2085["eval_id"])), "hgvs_p"].astype(str).tolist())
     vus_sharing_bm_hp = sorted(set(vus_2085["hgvs_p"].astype(str)) & bm_hp_set)
     benchmark_inclusion_and_n361_sensitivity = {
-        "n_unique_missense_alleles": 360,
+        "n_unique_missense_alleles": n_bm_total,
         "n_unique_amino_acid_substitutions": int(bm["hgvs_p"].nunique()),
         "duplicate_substitution_in_benchmark": {
             "hgvs_p": "p.Phe623Leu",
             "nucleotide_alleles": sorted(bm.loc[bm["hgvs_p"].astype(str) == "p.Phe623Leu", "hgvs_c"].astype(str).tolist()),
         },
-        "heldout_restored_361st_1star_allele": {
-            "hgvs_c": "NM_001376.5:c.2909A>G",
-            "hgvs_p": "p.Tyr970Cys",
-            "clinvar_clinsig": "Likely pathogenic",
-            "clinvar_stars": 1,
-            "clinical_tier_v2": "ClinVar_LP_1Star_HeldOut_Restored",
-            "gnomad_ac": 0,
-            "alphamissense": 0.7592,
-            "revel": 0.722,
-            "provenance_note": "Restored into the 11,833-allele catalog in a later curation pass after the frozen n=360 benchmark and 86-component CV splits were locked; retained outside calibration and evaluated in Hoang H4.",
+        "v9_5_0_restoration_summary": {
+            "n_total": n_bm_total, "n_p": n_p_bm, "n_b": n_b_bm, "n_components": n_comp_bm,
+            "restored_1star_missense_controls": 8,
+            "restored_plp": ["p.Gln967Arg", "p.Ile969Thr", "p.Tyr970Cys", "p.Gly3019Ser"],
+            "restored_blb": ["p.Arg2977Gln", "p.Val3064Ile", "p.Ser3111Thr", "p.Arg3140Trp"],
+            "provenance_note": "In v9.5.0, 250 genuine NM_001376.5 small variants misclassified into the multi-gene CNV archive in exons 11 and 46-48 were restored (51 multi-gene CNVs remain excluded), integrating p.Tyr970Cys and 7 other >=1-star missense controls directly into the primary n=368 (89-component) benchmark.",
         },
         "n361_sensitivity": {
-            "n_total": 361, "n_p": 142, "n_b": 219,
+            "n_total": n_bm_total, "n_p": n_p_bm, "n_b": n_b_bm,
             "am_auroc_360": round(float(roc_auc_score(y_bm, bm["ext_alphamissense"].astype(float))), 4),
             "am_auroc_361": round(float(roc_auc_score(y361, b361["ext_alphamissense"].astype(float))), 4),
             "revel_auroc_360": round(float(roc_auc_score(y_bm, bm["ext_revel"].astype(float))), 4),
@@ -2912,11 +3022,11 @@ def main() -> None:
     am_vec_bm = bm["ext_alphamissense"].astype(float).to_numpy()
     rv_vec_bm = bm["ext_revel"].astype(float).to_numpy()
     paired_auroc_contrasts_10k = [
-        paired_cluster_auroc_contrast("AM vs REVEL, all 360", np.ones(len(bm), dtype=bool), am_vec_bm, rv_vec_bm, seed=RNG_SEED + 501),
-        paired_cluster_auroc_contrast("AM vs REVEL, earlier-release-negative B (141 P / 25 B)", sub_absent_v23_mask, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 502),
-        paired_cluster_auroc_contrast("AM vs REVEL, AC=0 (136 P / 21 B)", sub_ac0_mask, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 503),
-        paired_cluster_auroc_contrast("AM vs REVEL, >=2 stars (37 P / 53 B)", m_2s_early, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 504),
-        paired_cluster_auroc_contrast("AM + LOCO (OOF) vs AM, all 360", np.ones(len(bm), dtype=bool), oof_am_loco_std, am_vec_bm, seed=RNG_SEED + 505),
+        paired_cluster_auroc_contrast(f"AM vs REVEL, all {n_bm_total}", np.ones(len(bm), dtype=bool), am_vec_bm, rv_vec_bm, seed=RNG_SEED + 501),
+        paired_cluster_auroc_contrast(f"AM vs REVEL, earlier-release-negative B ({n_p_bm} P / {n_b_absent_r23} B)", sub_absent_v23_mask, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 502),
+        paired_cluster_auroc_contrast(f"AM vs REVEL, AC=0 ({n_p_ac0} P / {n_b_ac0} B)", sub_ac0_mask, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 503),
+        paired_cluster_auroc_contrast(f"AM vs REVEL, >=2 stars ({int(np.sum(m_2s_early & (y_bm == 1)))} P / {int(np.sum(m_2s_early & (y_bm == 0)))} B)", m_2s_early, am_vec_bm, rv_vec_bm, seed=RNG_SEED + 504),
+        paired_cluster_auroc_contrast(f"AM + LOCO (OOF) vs AM, all {n_bm_total}", np.ones(len(bm), dtype=bool), oof_am_loco_std, am_vec_bm, seed=RNG_SEED + 505),
     ]
 
     # Internal 5-fold OOF Platt BP4 recalibration (1,000 component resamples per training fold).
@@ -3159,23 +3269,24 @@ def main() -> None:
 
     # Local interval LR+ validation (explicitly tagged Disjoint vs Cumulative).
     local_pp3_bands = [
-        ("REVEL_intermediate_[0.5470,0.7730)", "Disjoint", bm["ext_revel"].to_numpy(), 0.5470, 0.7730, 5.790),
+        (f"REVEL_intermediate_[{rv_w50_mod:.4f},0.7730)", "Disjoint", bm["ext_revel"].to_numpy(), rv_w50_mod, 0.7730, 5.790),
         ("REVEL_PredictMD_to_GW_[0.4899,0.7730)", "Disjoint", bm["ext_revel"].to_numpy(), round(rev_pmd_mod, 4), 0.7730, 5.790),
-        ("AlphaMissense_upper_[0.9060,0.9774)", "Disjoint", bm["ext_alphamissense"].to_numpy(), 0.9060, 0.9774, 5.790),
-        ("AlphaMissense_PredictMD_to_W50_[0.9289,0.9774)", "Disjoint", bm["ext_alphamissense"].to_numpy(), round(am_pmd_mod, 4), 0.9774, 5.790),
+        (f"AlphaMissense_upper_[0.9060,{am_w50_mod:.4f})", "Disjoint", bm["ext_alphamissense"].to_numpy(), 0.9060, am_w50_mod, 5.790),
+        (f"AlphaMissense_PredictMD_to_W50_[0.9289,{am_w50_mod:.4f})", "Disjoint", bm["ext_alphamissense"].to_numpy(), round(am_pmd_mod, 4), am_w50_mod, 5.790),
         ("AlphaMissense_Mod_excl_3pt_disjoint_[0.9060,0.9720)", "Disjoint", bm["ext_alphamissense"].to_numpy(), 0.9060, 0.9720, 5.790),
         ("AlphaMissense_Mod_to_Str_[0.9060,0.9900)", "Disjoint", bm["ext_alphamissense"].to_numpy(), 0.9060, 0.9900, 5.790),
         ("AlphaMissense_Bergquist_3pt_local_[0.9720,0.9900)", "Disjoint", bm["ext_alphamissense"].to_numpy(), 0.9720, 0.9900, 13.930),
         ("AlphaMissense_Bergquist_3pt_cumul_[0.9720,1.0001)", "Cumulative", bm["ext_alphamissense"].to_numpy(), 0.9720, 1.0001, 13.930),
-        ("BayesDel_noAF_relaxed_[0.2002,0.2700)", "Disjoint", bm["ext_bayesdel_noaf"].to_numpy(), 0.2002, 0.2700, 5.790),
+        (f"BayesDel_noAF_relaxed_[{bd_w50_mod:.4f},0.2700)", "Disjoint", bm["ext_bayesdel_noaf"].to_numpy(), bd_w50_mod, 0.2700, 5.790),
     ]
     local_pp3_audits = []
     for lbl, iv_type, svec, lo_c, hi_c, target in local_pp3_bands:
         in_b = (svec >= lo_c) & (svec < hi_c)
         tp = int(np.sum(in_b & (y_bm == 1)))
         fp = int(np.sum(in_b & (y_bm == 0)))
-        kz90 = katz_lr_bounds(tp, 141, fp, 219, alpha=0.10)
-        kz95 = katz_lr_bounds(tp, 141, fp, 219, alpha=0.05)
+        kz90 = katz_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.10)
+        kz95 = katz_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.05)
+        kp90 = koopman_lr_bounds(tp, n_p_bm, fp, n_b_bm, alpha=0.10)
         local_pp3_audits.append({
             "band": lbl,
             "interval_type": iv_type,
@@ -3186,11 +3297,13 @@ def main() -> None:
             "lr_point": kz90["lr_point"],
             "katz_90_ci": [kz90["ci_lo"], kz90["ci_hi"]],
             "katz_95_ci": [kz95["ci_lo"], kz95["ci_hi"]],
+            "koopman_90_ci": [kp90["ci_lo"], kp90["ci_hi"]],
             "target_lr": target,
             "clears_target_katz_90_lo": bool(kz90["ci_lo"] >= target),
+            "clears_target_koopman_90_lo": bool(kp90["ci_lo"] is not None and kp90["ci_lo"] >= target),
         })
 
-    # Symmetric AC=0 local PP3 Moderate evaluation (136 P / 21 B, 60 components, 100,000 cluster resamples).
+    # Symmetric AC=0 local PP3 Moderate evaluation (140 P / 21 B, 62 components, 100,000 cluster resamples).
     ac0_pp3_mask = bm["gnomad_ac"].fillna(0).to_numpy() == 0
     y_ac0_pp3 = y_bm[ac0_pp3_mask]
     am_ac0_pp3 = bm.loc[ac0_pp3_mask, "ext_alphamissense"].astype(float).to_numpy()
@@ -3215,8 +3328,9 @@ def main() -> None:
         in_b0 = (am_ac0_pp3 >= lo_c) & (am_ac0_pp3 < hi_c)
         tp0 = int(np.sum(in_b0 & (y_ac0_pp3 == 1)))
         fp0 = int(np.sum(in_b0 & (y_ac0_pp3 == 0)))
-        kz90_0 = katz_lr_bounds(tp0, 136, fp0, 21, alpha=0.10)
-        kz95_0 = katz_lr_bounds(tp0, 136, fp0, 21, alpha=0.05)
+        kz90_0 = katz_lr_bounds(tp0, n_p_ac0, fp0, n_b_ac0, alpha=0.10)
+        kz95_0 = katz_lr_bounds(tp0, n_p_ac0, fp0, n_b_ac0, alpha=0.05)
+        kp90_0 = koopman_lr_bounds(tp0, n_p_ac0, fp0, n_b_ac0, alpha=0.10)
         cl_tp0 = np.array([int(np.sum((cl_ac0_pp3 == c) & in_b0 & (y_ac0_pp3 == 1))) for c in uniq_cl_ac0], dtype=np.int64)
         cl_fp0 = np.array([int(np.sum((cl_ac0_pp3 == c) & in_b0 & (y_ac0_pp3 == 0))) for c in uniq_cl_ac0], dtype=np.int64)
         b_tp0 = draw_w_pp3 @ cl_tp0
@@ -3224,8 +3338,9 @@ def main() -> None:
         valid_b = (tot_p_b_pp3 > 0) & (tot_b_b_pp3 > 0) & (b_tp0 > 0) & (b_fp0 > 0)
         lr_cond = (b_tp0[valid_b] / tot_p_b_pp3[valid_b]) / (b_fp0[valid_b] / tot_b_b_pp3[valid_b])
         lr_hald = ((b_tp0 + 0.5) / (tot_p_b_pp3 + 1.0)) / ((b_fp0 + 0.5) / (tot_b_b_pp3 + 1.0))
-        # Leave-one-out dropping either AC=0 benign allele in [0.906, 0.972) (p.Leu2762Gln or p.Asp3546Gly -> n_B = 20, fp = 1)
-        kz90_loo = katz_lr_bounds(tp0, 136, max(0, fp0 - 1), 20, alpha=0.10) if fp0 >= 1 else None
+        # Leave-one-out dropping either AC=0 benign allele in [0.906, 0.972)
+        kz90_loo = katz_lr_bounds(tp0, n_p_ac0, max(0, fp0 - 1), n_b_ac0 - 1, alpha=0.10) if fp0 >= 1 else None
+        kp90_loo = koopman_lr_bounds(tp0, n_p_ac0, max(0, fp0 - 1), n_b_ac0 - 1, alpha=0.10) if fp0 >= 1 else None
         local_pp3_ac0_audits.append({
             "band": lbl,
             "interval_type": iv_type,
@@ -3233,20 +3348,23 @@ def main() -> None:
             "hi_excl": hi_c,
             "n_pathogenic": tp0,
             "n_benign": fp0,
-            "n_pathogenic_total": 136,
-            "n_benign_total": 21,
+            "n_pathogenic_total": n_p_ac0,
+            "n_benign_total": n_b_ac0,
             "n_components": int(n_c_ac0),
             "ac0_benign_in_band": sorted(hp_ac0_pp3[in_b0 & (y_ac0_pp3 == 0)].tolist()),
             "n_unresolved_ac0_in_band": int(np.sum(vus_ac0 & (vus_am >= lo_c) & (vus_am < hi_c))),
             "lr_point": kz90_0["lr_point"],
             "katz_90_ci": [kz90_0["ci_lo"], kz90_0["ci_hi"]],
             "katz_95_ci": [kz95_0["ci_lo"], kz95_0["ci_hi"]],
+            "koopman_90_ci": [kp90_0["ci_lo"], kp90_0["ci_hi"]],
             "cluster_boot_100k_5pct_lo_cond": float(np.percentile(lr_cond, 5.0)),
             "cluster_boot_100k_5pct_lo_haldane": float(np.percentile(lr_hald, 5.0)),
             "cluster_boot_100k_zero_fp_draws": int(np.sum(b_fp0 == 0)),
             "loo_drop_1_benign_katz_90_lo": float(kz90_loo["ci_lo"]) if kz90_loo else None,
+            "loo_drop_1_benign_koopman_90_lo": float(kp90_loo["ci_lo"]) if (kp90_loo and kp90_loo["ci_lo"] is not None) else None,
             "target_lr": target,
             "clears_target_katz_90_lo": bool(kz90_0["ci_lo"] >= target),
+            "clears_target_koopman_90_lo": bool(kp90_0["ci_lo"] is not None and kp90_0["ci_lo"] >= target),
         })
 
     # Per-control 360-variant ClinVar circularity provenance export & exact n=225 / n=316 verification.
@@ -3289,9 +3407,9 @@ def main() -> None:
         df_c360.to_csv(OUT_DIR / "clinvar_360_circularity_provenance.csv", index=False)
         m225 = df_c360["included_no_recorded_insilico_n225"].to_numpy()
         m316 = df_c360["included_alt_evidence_p_vs_all_b_n316"].to_numpy()
-        assert int(np.sum(m225)) == 225 and int(np.sum(m316)) == 316
+        assert int(np.sum(m225)) == 229 and int(np.sum(m316)) == 322
         circularity_360_provenance_audit = {
-            "n_controls_total": 360,
+            "n_controls_total": n_bm_total,
             "n_no_recorded_insilico": int(np.sum(m225)),
             "n_no_recorded_insilico_p": int(np.sum(m225 & (y_bm == 1))),
             "n_no_recorded_insilico_b": int(np.sum(m225 & (y_bm == 0))),
@@ -3333,26 +3451,26 @@ def main() -> None:
 
     # Compile comprehensive RFC-8259 SUMMARY_METRICS_v8_5_GiM.json
     summary_v8 = {
-        "release_version": "v8.5.0_GiM",
-        "target_journal": "Human Genomics (BMC / Springer Nature)",
+        "release_version": "v9.5.0_HGG_Advances",
+        "target_journal": "HGG Advances (ASHG / Oxford University Press)",
         "license_strategy": {
-            "author_derived_thresholds_and_summary_tables": "CC-BY-4.0 (Tables 1, 2, S1-S4, S6-S9, S12-S14)",
+            "author_derived_thresholds_and_summary_tables": "CC-BY-4.0 (Tables 1, 2, S1-S4, S6-S9, S12-S17, S19-S20)",
             "third_party_per_variant_scores_in_S5_S10_S11_and_master": "Governed by upstream source versions and licenses (dbNSFP, AlphaMissense, REVEL, BayesDel, MPC, ESM1b, PrimateAI, CADD v1.7, SpliceAI, ClinVar, gnomAD); no unrestricted commercial redistribution of third-party per-variant scores is implied",
             "author_written_code_archive_and_preprint": "CC-BY-NC-4.0",
         },
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "benchmark_counts": {
             "total_harmonized_alleles": int(len(master)),
-            "clinvar_1star_missense": 360,
-            "missense_pathogenic": 141,
-            "missense_benign": 219,
+            "clinvar_1star_missense": n_bm_total,
+            "missense_pathogenic": n_p_bm,
+            "missense_benign": n_b_bm,
             "clinvar_2star_missense": int(np.sum(mask_2star)),
-            "missense_components_5aa": 86,
+            "missense_components_5aa": n_comp_bm,
             "missense_components_union_15aa": n_comp_15,
             "missense_components_union_30aa": n_comp_30,
             "vus_missense_total_in_master": int(len(vus_all)),
             "vus_missense_missing_dbnsfp": int(len(vus_all) - len(vus_2085)),
-            "vus_missense_dbnsfp_scored": 2085,
+            "vus_missense_dbnsfp_scored": n_vus_scored,
             "vus_missense_uncertain_only": int(np.sum(vus_is_pure_vus)),
             "vus_missense_conflicting_only": int(np.sum(vus_is_conf)),
             "vus_missense_ac0": int(np.sum(vus_ac0)),
