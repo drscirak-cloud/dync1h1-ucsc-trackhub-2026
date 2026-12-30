@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent offline verification script for the DYNC1H1 HGG Advances v9.5.0 Zenodo review archive."""
+"""Independent offline verification script for the DYNC1H1 HGG Advances v9.6.0 Zenodo review archive."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Verify integrity and summary metrics of the v9.5.0 review archive.")
-    ap.add_argument("--archive-zip", type=Path, required=True, help="Path to DYNC1H1_HGG_Advances_v9_5_0_Complete_Review_Archive_2026.zip")
+    ap = argparse.ArgumentParser(description="Verify integrity and summary metrics of the v9.6.0 review archive.")
+    ap.add_argument("--archive-zip", type=Path, required=True, help="Path to DYNC1H1_HGG_Advances_v9_6_0_Complete_Review_Archive_2026.zip")
     args = ap.parse_args()
 
     zp = args.archive_zip
@@ -57,7 +57,7 @@ def main() -> None:
             assert not any(bn.startswith(p) for p in ("plot_", "audit_", "build_", "generate_", "lint_", "package_")), f"Unexpected script: {nm}"
 
     print(json.dumps({
-        "status": "VERIFIED_V9_5_0_HGG_ADVANCES_OK",
+        "status": "VERIFIED_V9_6_0_HGG_ADVANCES_OK",
         "archive": str(zp),
         "zip_entries": len(names),
         "master_sha256": master_sha,

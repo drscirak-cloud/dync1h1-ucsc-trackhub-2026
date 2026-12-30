@@ -1,8 +1,8 @@
-# Reproducible Analysis & Verification Scripts (`v9.5.0`)
+# Reproducible Analysis & Verification Scripts (`v9.6.0`)
 
-All computational analyses reported in the *Human Genetics and Genomics Advances* (*HGG Advances*) manuscript (`v9.5.0`) can be reproduced offline against `DYNC1H1_HGG_Advances_v9_5_0_Complete_Review_Archive_2026.zip` (Zenodo reserved DOI `10.5281/zenodo.25698090`):
+All computational analyses reported in the *Human Genetics and Genomics Advances* (*HGG Advances*) manuscript (`v9.6.0`) can be reproduced offline against `DYNC1H1_HGG_Advances_v9_6_0_Complete_Review_Archive_2026.zip` (Zenodo reserved DOI `10.5281/zenodo.25698090`):
 
-* `verify_v9_hgg_advances_release.py`: Verifies ZIP integrity, sealed master table SHA-256 (`n = 11,938`), zero determinism drift (`0.0`), and exact headline `v9.5.0` counts.
+* `verify_v9_hgg_advances_release.py`: Verifies ZIP integrity, sealed master table SHA-256 (`n = 11,938`), zero determinism drift (`0.0`), and exact headline `v9.6.0` counts.
 * `run_v8_gim_analyses.py` & `freeze_v8_gim_tables.py`: Seven-method ACMG/AMP calibration audit across `368` ClinVar controls (`145 P / 223 B`, `89` groups) and `2,175` unresolved alleles (`1,160` AC = 0), Katz and Koopman (1984) local interval LRs, `1,000,000`-resample cluster bounds, leave-one-component-out deletions, and functional/LoF/intronic audits.
 * `run_v9_integrative_and_s16.py`: Nested `5 × 4` four-model integrative ensemble (`AUROC 0.9862`, mean log loss `0.1505`), default and inner-CV tuned three-feature baseline, temporal split (`0.989` tie), and Table S16 structural ablations (`0.0` determinism diff across `4,427` scored missense alleles).
 * `run_v9_1_1_option_a_analyses.py`: Controlled pure-3D ablations (`89`-group, symmetric `52`-group `3D ≤ 10 Å`, `20`-group joint `30-AA + 3D ≤ 10 Å`), extrinsic partner decomposition (clean partner `0.8593` / `0.8474`), 8-config Kirchhoff GNM parameter sweep, `41`-group MCD controls, and baseline C/Platt audits.

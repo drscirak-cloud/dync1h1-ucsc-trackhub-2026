@@ -1,6 +1,6 @@
 {
-  "release": "v9.5.0_HGG_Advances",
-  "generated_utc": "2026-12-29T09:01:40Z",
+  "release": "v9.6.0_HGG_Advances",
+  "generated_utc": "2026-12-30T15:37:52Z",
   "file_count": 48,
   "files": {
     ".gitignore": {
@@ -12,12 +12,12 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     ".zenodo.json": {
-      "bytes": 2554,
-      "sha256": "de2ba5af5f97aa7f93041f0576bbb9fd255f31b8703800a839ce56b73efb6c28"
+      "bytes": 2544,
+      "sha256": "0400a010c1edf0469f2b017ff59a888ddad4d4bf81925865afa25a2a5101087b"
     },
     "CITATION.cff": {
-      "bytes": 969,
-      "sha256": "269a9d3e89644fb6f228d4a9e62d2ede05dca99fc0744008b04c5d673943576d"
+      "bytes": 945,
+      "sha256": "4bfb7f4d34d7c1da18710e657dff39466de3d5194bce0869805725823db25563"
     },
     "GRCh38/DYNC1H1_78Exons_Symmetry_and_55nt_NMD_GRCh38.bb": {
       "bytes": 3528,
@@ -56,8 +56,8 @@
       "sha256": "87e59fc03c207e01bc506c844ebcd83390bf079e6befb299184f60e9d917105c"
     },
     "GRCh38/DYNC1H1_TrackHub_Doc.html": {
-      "bytes": 5687,
-      "sha256": "058e56e24fe934f30dcc41844460296f69488e64092099d1e9a37e3a43416036"
+      "bytes": 5663,
+      "sha256": "4205e14262655359073a3d0f3bb2dadeb127c6470c69da790db9d00c6fcb6ccf"
     },
     "GRCh38/trackDb.txt": {
       "bytes": 1911,
@@ -68,16 +68,16 @@
       "sha256": "20974f145080b6331cba8ca83f7129af0f4a3770567cffd88db04438367ee5e1"
     },
     "README.md": {
-      "bytes": 6460,
-      "sha256": "0690a42eecfd46e0ec9dd5d27d393a35d34ab52977adbd4243166042612a07c7"
+      "bytes": 6436,
+      "sha256": "f480eb541dedb4c5a7e2c47b427d0a3a3b4383c00a2f4298e279f6c028020c43"
     },
     "analysis/README.md": {
       "bytes": 2296,
-      "sha256": "444d5e2074b6bb6d5f3643306a6aeadf31f3f0c4e311db1d54ece12a80bf5762"
+      "sha256": "324730e89b91c5886827b7e40f18b6b098d6db16b2af340d3b5e6b750c072aff"
     },
     "analysis/REPRODUCE.md": {
       "bytes": 786,
-      "sha256": "932c02c2b35c468797260b1d6dd5ec46e4d6049b70c2150c5578e1b29cbacd6a"
+      "sha256": "9212b52c3b32ce8bf3833b4045fe2cb9a512e43e36f20e348edcc82546c5a04e"
     },
     "analysis/compute_v9_0_1_sensitivities.py": {
       "bytes": 29450,
@@ -125,24 +125,27 @@
     },
     "analysis/verify_v9_hgg_advances_release.py": {
       "bytes": 3549,
-      "sha256": "30a57945ecc5725dae8e50623fee4bccd84f35ef681cf27991b7ee7ad36f981b"
+      "sha256": "08a899689673a08f6677af4d78f29c6d2354928259203cceb36d4edc3088b762"
     },
     "clinical-guide.html": {
       "bytes": 25718,
-      "sha256": "c36451568fcc6bff4064aeaa498d713add73ab93b75b4fa8989092a664e153c5"
+      "sha256": "a7936e720b8883e59f131573f1078c6cbf2744cd336fbb7fce4b625561845718"
     },
     "description.html": {
       "bytes": 5046,
-      "sha256": "e15dbbb2b99269f2da37729c784e85b69852b8927d4d9eaefed67740253e572e"
+      "sha256": "52737d44e98ffc07c543432edbffe3213b5ea8e42cb32fab13acccea77b6c6fb"
     },
     "genomes.txt": {
       "bytes": 76,
       "sha256": "6250b8531ef146161691eae4c431306f583b62688b2e151658989384c31574fc"
     },
-    "hub.txt": "27c618159e667f71fdbc652454b6cd3903edceaa9cb821b8066c5db0ed4b31e1",
+    "hub.txt": {
+      "bytes": 258,
+      "sha256": "5fa2c4e8575a5ee79ec7efc93c2b789102d181e55708b738073738f17fdd6359"
+    },
     "index.html": {
-      "bytes": 37854,
-      "sha256": "5752d7f9c7ec0fe85af2540720672ed1ac457638be2733077a274b1469c833b7"
+      "bytes": 37832,
+      "sha256": "66af52468f1655c80b76c59e8b08b765b0593abac6cf692add27883de5c6d1bc"
     },
     "robots.txt": {
       "bytes": 23,
@@ -150,23 +153,23 @@
     },
     "science-guide.html": {
       "bytes": 19102,
-      "sha256": "d40d4d635276da451b3342933c8bb9c98cda0d525612e713bb92c875857b6356"
+      "sha256": "7702a31314f1df5f23b37037a5394a47909a7b57b57a4127650fcdf5e239d6a2"
     },
     "sitemap.xml": {
       "bytes": 402,
       "sha256": "b614bdf7ddc75512e2290184bb2b144b62e67941eafdeedf5a91d0af6ccd6ca2"
     },
     "webapp/app.js": {
-      "bytes": 53654,
-      "sha256": "0e7cddce4d053729fbc6cf7d0042bf0dc2bb5fbd62adb2ef9996fa9ce47e2944"
+      "bytes": 53656,
+      "sha256": "2628d17820220eebb1bab49a7016ef1980ab20b76f1dda995a48fd8005a56f37"
     },
     "webapp/data/summary_v9.json": {
-      "bytes": 68349,
-      "sha256": "769dcbe30f52b39d3cb1565890aefd919d9512296c0d54f106e46428201be819"
+      "bytes": 68351,
+      "sha256": "6de28626114d63bc1e1db517f13b4a31ba03caa13eeefd93254f8c7f8c6340aa"
     },
     "webapp/data/variants_4435.json": {
       "bytes": 1828587,
-      "sha256": "91138500d7b0c15ac98b8774721385323057a36a58254b8d3eb00136947a0d19"
+      "sha256": "1f28d097365ade928a69820b8179ecd4113458600d3c5f4e5cfb50971221c0c2"
     },
     "webapp/guides.js": {
       "bytes": 1758,

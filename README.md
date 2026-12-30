@@ -1,19 +1,19 @@
-# DYNC1H1 Variant Calibration, Structure & Constraint Atlas (GRCh38, v9.5.0)
+# DYNC1H1 Variant Calibration, Structure & Constraint Atlas (GRCh38, v9.6.0)
 
 Static clinician/geneticist web explorer, GRCh38 UCSC Genome Browser Track Hub, and reproducible analysis code accompanying:
 
-> **Two-state quaternary modeling reveals binding-partner pathogenicity alongside integrative prioritization and ACMG/AMP calibration in *DYNC1H1***
+> **Quaternary dynein-1 modeling resolves interface missense variants and defines ACMG/AMP calibration limits in *DYNC1H1***
 > Sebahattin Cirak, MD (ORCID `0009-0001-1011-2618`, `sebahattin.cirak@uni-ulm.de`)
 > Ulm University Medical Center & German Center for Child and Adolescent Health (DZKJ), Partner Site Ulm, Germany
 
 ## Quick Verification for Reviewers
 
-All primary statistical results, integrative models (`52`-group 3D-CV `0.9870`, `20`-group Joint CV `0.9873`), and offline SHA-256 checksums can be verified directly against `DYNC1H1_HGG_Advances_v9_5_0_Complete_Review_Archive_2026.zip` (deposited on Zenodo under reserved DOI `10.5281/zenodo.25698090`, https://doi.org/10.5281/zenodo.25698090, restricted access during peer review):
+All primary statistical results, integrative models (`52`-group 3D-CV `0.9870`, `20`-group Joint CV `0.9873`), and offline SHA-256 checksums can be verified directly against `DYNC1H1_HGG_Advances_v9_6_0_Complete_Review_Archive_2026.zip` (deposited on Zenodo under reserved DOI `10.5281/zenodo.25698090`, https://doi.org/10.5281/zenodo.25698090, restricted access during peer review):
 
 ```bash
 python3 -m pip install -r analysis/requirements.txt
 # 1. Verify archive integrity, sealed master table SHA-256 (n = 11,938), and determinism
-python3 analysis/verify_v9_hgg_advances_release.py --archive-zip /path/to/DYNC1H1_HGG_Advances_v9_5_0_Complete_Review_Archive_2026.zip
+python3 analysis/verify_v9_hgg_advances_release.py --archive-zip /path/to/DYNC1H1_HGG_Advances_v9_6_0_Complete_Review_Archive_2026.zip
 # 2. Recompute 5x4 nested integrative models & Table S16 ablations (max_abs_diff = 0.0)
 python3 analysis/run_v9_integrative_and_s16.py --data-dir /path/to/unpacked/02_Frozen_Data_v9_5_0 --out-dir ./repro_v9
 # 3. Recompute symmetric 52-group 3D-CV, 20-group Joint CV, Kirchhoff GNM, and clean partner ablations

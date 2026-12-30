@@ -48,7 +48,7 @@
     },
     calibrators: {
       title: "Gene-Level ACMG/AMP Calibrator Divergence",
-      body: "Across 2,175 unresolved ClinVar missense alleles, seven gene-level calibrators span 301 AlphaMissense PP3 Moderate calls (14.4%) vs. 210 (9.7%) for REVEL. Between acmgscaler Exact and PredictMD, 0 AlphaMissense alleles change evidence tier vs. 56 for REVEL.",
+      body: "Across 2,175 unresolved ClinVar missense alleles, seven gene-level calibrators span 301 AlphaMissense PP3 Moderate calls (13.8%) vs. 210 (9.7%) for REVEL. Between acmgscaler Exact and PredictMD, 302 AlphaMissense alleles change evidence tier vs. 64 for REVEL.",
       href: "clinical-guide.html#term-calibrators",
       linkText: "Why calibrators diverge"
     },
@@ -59,7 +59,7 @@
       linkText: "Explain Policies 1, 2, and 3"
     },
     stage1c: {
-      title: "Four-Model Integrative Ensemble (v9.5.0: Research Score Only)",
+      title: "Four-Model Integrative Ensemble (v9.6.0: Research Score Only)",
       body: "Research score (uncalibrated for ACMG/AMP PP3/BP4): deterministic four-model ensemble combining the native dynein structural score, 31-codon LOCO missense depletion, AlphaMissense, REVEL, BayesDel-noAF, ESM1b, and MPC. Reaches AUROC 0.9862 across 368 controls (symmetric 52-group 3D-CV 0.9870; 20-group Joint 30-AA + 3D-CV 0.9873; log loss 0.1505 vs. 0.1746 tuned baseline; default C = 0.5 baseline leads AC = 0 at 0.9782 and 2023 split at 0.989).",
       href: "science-guide.html#section-integrative",
       linkText: "Scientific Theory: Integrative Ensemble"
@@ -469,7 +469,7 @@
         ${alerts.join("")}
 
         <div class="detail-grid">
-          <div class="detail-stat"><span>Integrative Ensemble (v9.5.0) <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s1c)}</strong></div>
+          <div class="detail-stat"><span>Integrative Ensemble (v9.6.0) <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s1c)}</strong></div>
           <div class="detail-stat"><span>Baseline Integrative Model <em style="font-size:0.68rem;color:var(--fg-muted);display:block;">Research Score (Uncalibrated for ACMG/AMP)</em></span><strong>${fmt(v.s0)}</strong></div>
           <div class="detail-stat"><span>Dynein Structural Score</span><strong>${fmt(v.t1a)}</strong></div>
           <div class="detail-stat"><span>31-Codon LOCO</span><strong>${fmt(v.loco)}</strong></div>

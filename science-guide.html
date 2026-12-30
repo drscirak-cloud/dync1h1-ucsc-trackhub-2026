@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="badge-pill">Scientific Theory &middot; Calibration Statistics &middot; Structural Biophysics &middot; v9.5.0</span>
+        <span class="badge-pill">Scientific Theory &middot; Calibration Statistics &middot; Structural Biophysics &middot; v9.6.0</span>
         <h1>Theoretical Framework, Calibration Audits &amp; Structural Modeling</h1>
         <p class="subtitle">
           Technical methodology for clinical geneticists, biostatisticians, structural biologists, and peer reviewers auditing the <em>DYNC1H1</em> Variant Calibration &amp; Integrative Structure Atlas.
@@ -33,7 +33,7 @@
   <main class="container guide-main">
     <div class="disclaimer-banner" role="note" aria-label="Research resource disclaimer">
       <strong>Research Resource Only:</strong>
-      All statistics, calibration bounds, and model predictions in this atlas derive deterministically from the archived <code>v9.5.0_HumanGenomics</code> study package (11,938 harmonized alleles; 360 ClinVar &ge;1-star missense controls across 86 sequence-proximity groups; 2,175 scored VUS/Conflicting; 497 missense alleles [90 aberrant-junction scanned] and 89 intragenic GTEx eQTL SNVs evaluated with paired AlphaGenome 2 across 17 RNA-seq tracks). They are research annotations and not a standalone diagnostic device.
+      All statistics, calibration bounds, and model predictions in this atlas derive deterministically from the archived <code>v9.6.0_HumanGenomics</code> study package (11,938 harmonized alleles; 360 ClinVar &ge;1-star missense controls across 86 sequence-proximity groups; 2,175 scored VUS/Conflicting; 497 missense alleles [90 aberrant-junction scanned] and 89 intragenic GTEx eQTL SNVs evaluated with paired AlphaGenome 2 across 17 RNA-seq tracks). They are research annotations and not a standalone diagnostic device.
     </div>
 
     <nav class="guide-toc" aria-label="Scientific guide sections">
@@ -124,14 +124,14 @@
         <li><strong>Internal cross-validation &amp; multiplicity:</strong> Although sequence-proximity groups were held out together, development and evaluation shared the 368-allele cohort, and paired bootstrap intervals condition on fitted predictions without multiplicity adjustment.</li>
         <li><strong>Clinical MRI ascertainment:</strong> Zero of 46 purely neuromuscular entries documented a normal individual brain MRI; prospective patient-level imaging cohorts remain essential.</li>
         <li><strong>Paired AlphaGenome 2 RNA/splicing evaluation (Tables S17&ndash;S19, Note S8):</strong> Adding 1-Mb paired AlphaGenome 2 RNA and splicing features across all 360 reference missense controls did not materially improve ensemble discrimination (0.9862 to 0.9891, &Delta;AUROC +0.0009, 95% CI &minus;0.0008 to +0.0035; &Delta;LogLoss &minus;0.0027, Wilcoxon P = 0.703; AC = 0 0.9752 to 0.9779; MCD full 0.8098 to 0.7800, &Delta; &minus;0.030, 0/50 repeats improved), and matched GTEx eQTL directional concordance stayed at chance across 193 pairs (101/193 = 52.3%, 89-SNV cluster 95% CI 45.9&ndash;58.5%, nominal binomial P = 0.565, Spearman rho = &minus;0.031, max |log<sub>2</sub>| = 0.041). By contrast, targeted cis-splicing triage across 486 unique missense alleles predicted 20 cis-local splicing events (6 in-frame 3n, 14 frameshift), including in-frame tail deletions (<code>p.Met466Val</code> &minus;22 AA 33.2%, <code>p.Ile353Val</code> &minus;59 AA 22.7%, <code>p.Ala356Val</code> &minus;56 AA carrying AM 0.961 / REVEL 0.415 with GTEx 0.8&ndash;2.8% and ENCODE 1.4&ndash;16.2% [8.5-fold motor-neuron enrichment]; Exon 6 deletions span 7 experimentally resolved PDB 9BLY positions &le;10 &Aring;), canonical donor-loss non-hit outliers (<code>p.Lys1514Arg</code> 39.6 pp, E21&ndash;E22 &minus;20.8% at AM 0.103; <code>p.Arg2836Lys</code> 18.6 pp, E42&ndash;E43 &minus;14.6%), and frameshift events missed by SpliceAI &ge;0.20 (<code>p.Thr2745Pro</code> 39.7&ndash;68.7% at SpliceAI 0.144 vs. same-codon null <code>p.Thr2745Lys</code> 2.0 pp). Specificity caveats include two population-observed in-frame hits (<code>p.Ala3953Val</code> AC = 8, 44.5%; <code>p.Val3935Met</code> AC = 5, 43.9%) and flat prediction on RT-PCR-positive <code>c.8343+5G&gt;A</code> (AC = 35; 0.0088&ndash;0.0539%).</li>
-        <li><strong>Reproducible archive:</strong> All primary input tables, paired AlphaGenome 2 summary tables, deterministic modeling scripts, 600-DPI figures (Figures 1&ndash;6, S1&ndash;S3), and standalone offline archive verification checks are bundled with bijective SHA-256 manifests in the <code>v9.5.0_HumanGenomics</code> Complete Review Archive (Zenodo DOI <code>10.5281/zenodo.25698090</code>).</li>
+        <li><strong>Reproducible archive:</strong> All primary input tables, paired AlphaGenome 2 summary tables, deterministic modeling scripts, 600-DPI figures (Figures 1&ndash;6, S1&ndash;S3), and standalone offline archive verification checks are bundled with bijective SHA-256 manifests in the <code>v9.6.0_HumanGenomics</code> Complete Review Archive (Zenodo DOI <code>10.5281/zenodo.25698090</code>).</li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <strong>DYNC1H1 Scientific Theory &amp; Methods Guide (v9.5.0)</strong> &middot;
+      <strong>DYNC1H1 Scientific Theory &amp; Methods Guide (v9.6.0)</strong> &middot;
       Sebahattin Cirak, MD (ORCID 0009-0001-1011-2618, <code>sebahattin.cirak@uni-ulm.de</code>) &middot;
       Ulm University Medical Center &amp; DZKJ &middot; Research Resource Only.
     </div>
