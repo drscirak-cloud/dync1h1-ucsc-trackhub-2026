@@ -139,10 +139,7 @@
       "bytes": 76,
       "sha256": "6250b8531ef146161691eae4c431306f583b62688b2e151658989384c31574fc"
     },
-    "hub.txt": {
-      "bytes": 259,
-      "sha256": "d417835d06157ad3c0212c9571daea2184fa523fc87d49292045f63538017c60"
-    },
+    "hub.txt": "27c618159e667f71fdbc652454b6cd3903edceaa9cb821b8066c5db0ed4b31e1",
     "index.html": {
       "bytes": 37854,
       "sha256": "5752d7f9c7ec0fe85af2540720672ed1ac457638be2733077a274b1469c833b7"
